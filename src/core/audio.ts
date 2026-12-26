@@ -3,7 +3,7 @@ import { get } from './store';
 /** Every sound is synthesised here, so there are no recordings to license. */
 let ctx: AudioContext | null = null;
 function ac(): AudioContext | null {
-  if (typeof window === 'undefined' || !get().settings.sound) return null;
+  if (typeof window === 'undefined' || !get().sound) return null;
   try {
     const C = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx ??= new C();
@@ -31,6 +31,9 @@ export const bell = (accent = false, at = 0) => {
   tone(f, 0.16, 0.45, 'sine', at); tone(f * 2.76, 0.05, 0.25, 'sine', at); tone(f * 5.4, 0.02, 0.12, 'sine', at);
 };
 export const drum = (at = 0) => { tone(105, 0.28, 0.22, 'sine', at); tone(62, 0.2, 0.28, 'sine', at); };
-export const wood = () => tone(320, 0.08, 0.07, 'triangle');
 export const soft = () => { tone(392, 0.06, 0.5); tone(587, 0.05, 0.8, 'sine', 0.1); };
-export const finish = () => { [392, 494, 587, 784].forEach((f, i) => tone(f, 0.06, 1.4, 'sine', i * 0.13)); };
+export const wood = () => tone(320, 0.08, 0.07, 'triangle');
+export const chime = () => { tone(659, 0.06, 0.6); tone(988, 0.05, 0.9, 'sine', 0.09); };
+/** A soft roll that stops: the breath before the answer. */
+export const roll = () => { for (let i = 0; i < 9; i++) drum(i * 0.13); };
+export const tada = () => { [392, 494, 587, 784].forEach((f, i) => tone(f, 0.07, 1.5, 'sine', i * 0.08)); };

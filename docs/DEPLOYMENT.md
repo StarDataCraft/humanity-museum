@@ -31,7 +31,7 @@ Nothing in the app loads from Google, a public CDN, an AI service or an analytic
 What the providers' own pages say (looked up in December 2026):
 
 - A website on a mainland server needs an ICP filing before it opens, and a public security filing within 30 days after that ([Alibaba Cloud](https://help.aliyun.com/en/website/filing-domain-name)).
-- The filing numbers go in the site's footer. Add them to the `foot` block in `src/ui/Home.tsx`.
+- The filing numbers go in the site's footer. Add them at the end of `Cabinet` in `src/game/Cabinet.tsx`.
 - A mainland CDN also needs the ICP filing, even when the server is elsewhere ([Alibaba Cloud](https://intl.aliyun.com/icp)).
 - Alibaba Cloud's FAQ also says sites on servers outside the mainland should complete a public security filing ([FAQ](https://help.aliyun.com/en/icp-filing/basic-icp-service/product-overview/faq-about-icp-filing-applications-in-different-scenarios)). Ask how this applies to you.
 - An ICP *filing* covers informational sites. Selling goods or services can require an ICP *licence* ([Cloudflare](https://developers.cloudflare.com/china-network/concepts/icp/)).
@@ -40,8 +40,8 @@ Ask a qualified adviser before a mainland launch about three things this project
 
 ### WeChat
 
-Links open in WeChat's own browser. The game avoids pop-ups, new windows and downloads during play. Recording, file saving and speech may be limited there, so the album says "open this page in a full browser" when they fail. **This has not been tested in WeChat.**
+Links open in WeChat's own browser. The game avoids pop-ups, new windows and downloads during play. Recording, file saving and speech may be limited there, so the game offers writing instead when recording fails. **This has not been tested in WeChat.**
 
 ### Network test before launch
 
-Use at least one phone on each of China Mobile, China Unicom and China Telecom, in two cities, at a quiet and a busy hour. For each one, check that the first page opens within 5 seconds, a level finishes, narration speaks, a memory survives closing the browser, and the page opens again in flight mode.
+Use at least one phone on each of China Mobile, China Unicom and China Telecom, in two cities, at a quiet and a busy hour. For each one, check that the first page opens within 5 seconds, an object can be played through, narration speaks, a photograph survives closing the browser, and the page opens again in flight mode.

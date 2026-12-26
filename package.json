@@ -1,40 +1,30 @@
 {
   "name": "humanity-the-art-of-remembering",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build && node scripts/make-sw.mjs",
-    "build:single": "SINGLE=1 vite build",
     "preview": "vite preview",
-    "e2e": "python3 e2e/playthrough.py",
-    "docs": "vite-node scripts/make-docs.ts",
-    "e2e:hand": "python3 e2e/play_by_hand.py"
+    "e2e": "python3 e2e/play.py"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
     "@fontsource/im-fell-dw-pica": "^6.0.0",
-    "@fontsource/noto-serif-sc": "^6.0.0",
-    "d3-geo": "^3.1.2",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@types/d3-geo": "^3.1.1",
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
-    "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^4.7.0",
     "fake-indexeddb": "^6.2.9",
     "typescript": "^5.9.3",
     "vite": "^5.4.21",
-    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^2.1.9"
   }
 }

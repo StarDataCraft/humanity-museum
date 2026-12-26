@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import { get } from './store';
-import { locale } from './i18n';
 
 /** SpeechNarration: uses the voice built into the device, and says so plainly when there is none. */
 export type SpeechStatus = 'idle'|'speaking'|'paused'|'none';
@@ -12,22 +11,23 @@ const synth = () => (typeof window !== 'undefined' && 'speechSynthesis' in windo
 
 export function voices(): SpeechSynthesisVoice[] {
   const all = synth()?.getVoices() ?? [];
-  const lang = locale().code.startsWith('x-') ? 'en' : locale().code;
-  return all.filter(v => v.lang.toLowerCase().startsWith(lang));
+  // Cantonese voices also start with zh; Mandarin is preferred.
+  const lang = get().lang, fit = all.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(lang));
+  return lang === 'zh' ? [...fit].sort((a, b) => +/hk|yue/i.test(a.lang) - +/hk|yue/i.test(b.lang) || +/tw/i.test(a.lang) - +/tw/i.test(b.lang)) : fit;
 }
 if (synth()) { try { synth()!.onvoiceschanged = () => subs.forEach(f => f()); } catch { /* older browsers */ } }
 
 /** Long passages are split into sentences: several browsers stop after about fifteen seconds otherwise. */
 export const sentences = (text: string) =>
-  (text.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*["”’)]*\s*/g) ?? []).map(s => s.trim()).filter(Boolean);
+  (text.replace(/\s+/g, ' ').match(/[^.!?。！？]+[.!?。！？]*["”’)」]*\s*/g) ?? []).map(s => s.trim()).filter(Boolean);
 
 function next(id: number) {
   const s = synth(); if (!s || id !== run) return;
   if (index >= queue.length) { set('idle'); return; }
   const u = new SpeechSynthesisUtterance(queue[index]);
-  const { rate, voice } = get().settings;
-  u.rate = rate; u.lang = locale().code.startsWith('x-') ? 'en' : locale().code;
-  const v = voices().find(x => x.voiceURI === voice) ?? voices()[0];
+  const { rate, lang } = get();
+  u.rate = rate; u.lang = lang === 'zh' ? 'zh-CN' : 'en-GB';
+  const v = voices()[0];
   if (v) u.voice = v;
   u.onend = () => { if (id === run && status !== 'paused') { index++; next(id); } };
   u.onerror = e => { if (id === run && e.error !== 'interrupted' && e.error !== 'canceled') set('none'); };

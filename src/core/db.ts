@@ -2,9 +2,11 @@
 export interface Memory {
   id: string; made: string; title: string; text: string; who: string; when: string; where: string;
   scene?: string; prompt?: string; picture?: string; // picture = SVG drawn in a scene
+  /** For an object that somebody brought: two untrue answers, where the close-up starts (percent), and whether anyone has guessed yet. */
+  lies?: string[]; spot?: [number, number]; played?: boolean;
   photo?: Blob; photoName?: string; audio?: Blob; audioType?: string;
 }
-export interface Creation { id: string; exp: string; title: string; svg: string; made: string }
+export interface Creation { id: string; title: string; svg: string; made: string }
 type StoreName = 'memories'|'creations';
 
 const mem: Record<StoreName, Map<string, unknown>> = { memories: new Map(), creations: new Map() };
