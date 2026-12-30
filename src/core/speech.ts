@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { get } from './store';
+import { clip } from './voice';
 
-/** SpeechNarration: uses the voice built into the device, and says so plainly when there is none. */
+/** Reads aloud: first a recording that came with the game, then the voice of the device, and it says so plainly when there is neither. */
 export type SpeechStatus = 'idle'|'speaking'|'paused'|'none';
 let status: SpeechStatus = 'idle';
 let queue: string[] = [], index = 0, last = '', run = 0;
@@ -21,29 +22,36 @@ if (synth()) { try { synth()!.onvoiceschanged = () => subs.forEach(f => f()); } 
 export const sentences = (text: string) =>
   (text.replace(/\s+/g, ' ').match(/[^.!?。！？]+[.!?。！？]*["”’)」]*\s*/g) ?? []).map(s => s.trim()).filter(Boolean);
 
+let box: HTMLAudioElement | null = null; // one player for everything: phones only trust the one that a finger started
+const quiet = () => { if (box) { box.onended = box.onerror = null; box.pause(); } synth()?.cancel(); };
+let said = 0;
 function next(id: number) {
-  const s = synth(); if (!s || id !== run) return;
-  if (index >= queue.length) { set('idle'); return; }
-  const u = new SpeechSynthesisUtterance(queue[index]);
-  const { rate, lang } = get();
-  u.rate = rate; u.lang = lang === 'zh' ? 'zh-CN' : 'en-GB';
-  const v = voices()[0];
-  if (v) u.voice = v;
-  u.onend = () => { if (id === run && status !== 'paused') { index++; next(id); } };
-  u.onerror = e => { if (id === run && e.error !== 'interrupted' && e.error !== 'canceled') set('none'); };
+  if (id !== run) return;
+  if (index >= queue.length) { set(said ? 'idle' : 'none'); return; }
+  const text = queue[index], { rate, lang } = get(), url = lang === 'zh' ? clip(text) : null, on = () => { if (id === run && status !== 'paused') { index++; next(id); } };
+  if (url) {
+    box ??= new Audio(); box.onended = () => { said++; on(); }; box.onerror = () => device(id, text, on); box.src = url; box.playbackRate = Math.max(.6, Math.min(1.6, rate / .9));
+    box.play()?.catch(() => { if (id === run && status === 'speaking') device(id, text, on); }); return;
+  }
+  device(id, text, on);
+}
+/** The device's own voice. Without one, this sentence is passed over and the next recording plays. */
+function device(id: number, text: string, on: () => void) {
+  const s = synth(), v = voices()[0]; if (id !== run) return;
+  if (!s || (!v && s.getVoices().length > 0) || (dumb && !v)) { on(); return; }
+  const u = new SpeechSynthesisUtterance(text), { rate, lang } = get(); let begun = false;
+  u.rate = rate; u.lang = lang === 'zh' ? 'zh-CN' : 'en-GB'; if (v) u.voice = v;
+  u.onstart = () => { begun = true; said++; }; u.onend = () => { begun = true; on(); };
+  u.onerror = e => { begun = true; if (e.error !== 'interrupted' && e.error !== 'canceled') { dumb = true; on(); } };
   s.speak(u);
+  // Some browsers accept the sentence and then stay silent for ever.
+  setTimeout(() => { if (id === run && !begun && status === 'speaking') { dumb = true; s.cancel(); on(); } }, 2500);
 }
-export function speak(text: string) {
-  const s = synth(); last = text; run++;
-  if (!s) { set('none'); return; }
-  s.cancel(); queue = sentences(text); index = 0; set('speaking');
-  const id = run; next(id);
-  // If nothing has started after three seconds, this device has no working voice.
-  setTimeout(() => { if (id === run && status === 'speaking' && !s.speaking && !s.pending && index === 0) set('none'); }, 3000);
-}
+let dumb = false;
+export function speak(text: string) { last = text; run++; quiet(); queue = sentences(text); index = 0; said = 0; set('speaking'); document.dispatchEvent(new CustomEvent('reading', { detail: queue.map(t => ({ text: t, clip: clip(t) })) })); next(run); }
 // Pause is done by stopping and remembering the sentence: native pause() is unreliable on Android.
-export function pause() { if (status !== 'speaking') return; run++; synth()?.cancel(); set('paused'); }
+export function pause() { if (status !== 'speaking') return; run++; quiet(); set('paused'); }
 export function resume() { if (status !== 'paused') return; set('speaking'); next(++run); }
-export function stop() { run++; synth()?.cancel(); set('idle'); }
+export function stop() { run++; quiet(); set('idle'); }
 export const replay = () => { if (last) speak(last); };
 export const useSpeech = () => useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb); }; }, () => status, () => status);

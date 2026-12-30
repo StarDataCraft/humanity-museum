@@ -5,7 +5,9 @@ import { go } from '../core/router';
 import { get, set, useSave } from '../core/store';
 import { Cloth } from './Art';
 import { clean, mix } from './objects';
-import { Icon, Page, Stage, Sure, Tap, fill, useUrl, useWords } from './ui';
+import { Rec } from './Rec';
+import { Icon, Page, Stage, Sure, Tap, fill, svgUrl, useUrl, useWords } from './ui';
+import { sceneWords } from '../words/scenes';
 
 /** Photograph seen from close by. The chosen spot stays still while the view widens. */
 export const Close = ({ url, spot, zoom, alt = '' }: { url: string; spot: [number, number]; zoom: number; alt?: string }) => <div className="close"><img src={url} alt={alt} style={{ transform: `scale(${zoom})`, transformOrigin: `${spot[0]}% ${spot[1]}%` }} /></div>;
@@ -51,19 +53,16 @@ export function Guess({ id }: { id: string }) {
   if (step === 'wait') return <div className="page mine wait" role="status"><p>{w.wait}</p></div>;
   return <Page cls="mine" read={`${w.was} ${m.title}. ${fill(w.story, { who })} ${w.storyQs.join(' ')}`}><Close url={url} spot={[50, 50]} zoom={1} alt={m.title} /><p className="small">{w.was}</p><h1 className="line">{m.title}</h1>{pick >= 0 && <p><strong>{opts[pick].real ? w.knew : fill(w.fooled, { who })}</strong></p>}<Story m={m} onSaved={x => { setM(x); go('mine-' + x.id); }} /></Page>;
 }
-function Story({ m, onSaved }: { m: Memory; onSaved: (m: Memory) => void }) {
-  const w = useWords(), [text, setText] = useState(m.text), [open, setOpen] = useState(!!m.text), [audio, setAudio] = useState<Blob | undefined>(m.audio), [rec, setRec] = useState<MediaRecorder | null>(null), [s, setS] = useState(0), [note, setNote] = useState(''), au = useUrl(audio);
-  useEffect(() => { if (!rec) return; const i = setInterval(() => setS(x => x + 1), 1000); return () => { clearInterval(i); rec.stream.getTracks().forEach(t => t.stop()); }; }, [rec]);
-  const start = async () => { setNote(''); try { if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('none'); const st = await navigator.mediaDevices.getUserMedia({ audio: true }), r = new MediaRecorder(st), parts: Blob[] = []; r.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; r.onstop = () => { setAudio(new Blob(parts, { type: r.mimeType || 'audio/webm' })); setRec(null); }; r.start(1000); setS(0); setRec(r); } catch { setNote(w.noMic); setOpen(true); } };
+export function Story({ m, qs, onSaved }: { m: Memory; qs?: string[]; onSaved: (m: Memory) => void }) {
+  const w = useWords(), [text, setText] = useState(m.text), [open, setOpen] = useState(!!m.text), [audio, setAudio] = useState<Blob | undefined>(m.audio), [note, setNote] = useState('');
   const keep = async () => { const x: Memory = { ...m, text, audio, audioType: audio?.type }; try { await put('memories', x); chime(); onSaved(x); } catch { setNote(w.saveFail); } };
-  return <section className="story"><h2>{fill(w.story, { who: m.who })}</h2><ul className="ideas">{w.storyQs.map(q => <li key={q}>{q}</li>)}</ul>
-    {rec ? <button type="button" className="btn rec wide" onClick={() => rec.stop()}><Icon n="stop" />{fill(w.stopRec, { t: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })}</button> : audio ? <><audio controls src={au} /><button type="button" className="btn quiet" onClick={() => setAudio(undefined)}>{w.dropRec}</button></> : <><button type="button" className="btn wide" onClick={() => void start()}><Icon n="mic" />{w.record}</button><p className="small">{w.askFirst}</p></>}
-    {open ? <textarea id="story" rows={5} aria-label={w.write} value={text} onChange={e => setText(e.target.value)} /> : <button type="button" className="btn wide" onClick={() => setOpen(true)}>{w.write}</button>}{note && <p role="alert" className="alert">{note}</p>}<button type="button" className="btn main wide" disabled={!!rec} onClick={() => void keep()}>{w.keep}</button></section>;
+  return <section className="story"><h2>{m.who ? fill(w.story, { who: m.who }) : w.storyPlain}</h2><ul className="ideas">{(qs ?? w.storyQs).map(q => <li key={q}>{q}</li>)}</ul><Rec audio={audio} on={b => { setAudio(b); const x: Memory = { ...m, text, audio: b, audioType: b?.type }; void put('memories', x).catch(() => setNote(w.saveFail)); }} />
+    {open ? <textarea id="story" rows={5} aria-label={w.write} value={text} onChange={e => setText(e.target.value)} /> : <button type="button" className="btn wide" onClick={() => setOpen(true)}>{w.write}</button>}{note && <p role="alert" className="alert">{note}</p>}<button type="button" className="btn main wide" onClick={() => void keep()}>{w.keep}</button></section>;
 }
 export function Kept({ id }: { id: string }) {
-  const w = useWords(), { m, setM } = useMemory(id), url = useUrl(m?.photo), au = useUrl(m?.audio), [ask, setAsk] = useState(false), [more, setMore] = useState(false); void useSave();
+  const w = useWords(), { m, setM } = useMemory(id), url = useUrl(m?.photo), au = useUrl(m?.audio), [ask, setAsk] = useState(false), [more, setMore] = useState(false), qs = sceneWords[useSave().lang].scenes[m?.place ?? '']?.asks;
   if (m === undefined) return <div className="page mine" />; if (!m) { go(''); return null; }
-  return <Page cls="mine" read={`${m.title}. ${fill(w.from, { who: m.who })}. ${m.text}`}>{url && <Close url={url} spot={[50, 50]} zoom={1} alt={m.title} />}<h1>{m.title}</h1><p className="small">{fill(w.from, { who: m.who })}</p>{m.text && <p className="own">{m.text}</p>}{m.audio && au && <audio controls src={au} />}
-    {more ? <Story m={m} onSaved={x => { setM(x); setMore(false); }} /> : <><button type="button" className="btn main wide" onClick={() => go('guess-' + id)}>{w.playAgain}</button><button type="button" className="btn wide" onClick={() => setMore(true)}>{w.addStory}</button></>}
+  return <Page cls="mine" read={`${m.title}. ${fill(w.from, { who: m.who })}. ${m.text}`}>{url && <Close url={url} spot={[50, 50]} zoom={1} alt={m.title} />}{m.picture && <img className="art kept" alt={m.title} src={svgUrl(m.picture)} />}<h1>{m.title}</h1><p className="small">{[m.who && fill(m.scene === 'letter' ? w.sc.letterFrom : m.scene === 'place' ? w.sc.keptBy : w.from, { who: m.who }), m.when].filter(Boolean).join(' · ')}</p>{m.text && <p className="own">{m.text}</p>}{m.audio && au && <audio controls src={au} />}
+    {more ? <Story m={m} qs={qs} onSaved={x => { setM(x); setMore(false); }} /> : <>{(m.scene !== 'place' || !!m.lies?.length) && <button type="button" className="btn main wide" onClick={() => go((m.scene === 'object' ? 'guess-' : 'find-') + id)}>{m.scene === 'letter' ? w.sc.again : w.playAgain}</button>}{m.scene !== 'letter' && <button type="button" className="btn wide" onClick={() => setMore(true)}>{w.addStory}</button>}</>}
     <button type="button" className="btn wide" onClick={() => go('')}>{w.cabinet}</button>{ask ? <Sure text={w.sureDel} yes={w.yesDel} no={w.no} onNo={() => setAsk(false)} onYes={() => { void remove('memories', id).then(() => go('')); }} /> : <button type="button" className="btn quiet" onClick={() => setAsk(true)}>{w.del}</button>}</Page>;
 }

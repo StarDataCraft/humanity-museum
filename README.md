@@ -9,7 +9,7 @@ A family gets curious about a strange old thing, and ends up talking about their
 1. Something real lies under a cloth. Lift it and guess.
 2. Turn it over, look closer, and try it out. Change your guess if you like. Up to four people can guess.
 3. The answer is told.
-4. **Your turn.** Photograph something odd from home, invent two untrue answers, and pass the phone. When they have guessed, tell the story, and keep it.
+4. **Your turn.** Tap and talk: every round ends with a question for the family, answered by voice or in writing. Or photograph something odd from home, invent two untrue answers, and pass the phone. When they have guessed, tell the story, and keep it.
 
 Museum objects and family objects stand side by side in one cabinet. There is no score, clock, account, advertising or tracking. It is a game, not a medical product.
 
@@ -27,7 +27,13 @@ If a new idea does not make people curious or start them talking, it does not be
 - Listen, look, tell. Guqin, bell pattern, shadow puppets, Ananse, early Chinese characters, a Dutch table
 - Can that be true? Measuring the Earth, Maya numbers, Indus weights, Great Zimbabwe, the same ship, an island at night
 
-Each has three settings, help in five steps that costs nothing, and a question for the family at the end. Three have no right answer.
+**Six places from memory.** A living room, a table, a school bag, the way home, a corner shop: build one as you remember it, hide one thing that was never there, and pass the phone. Every wrong tap is a true thing with a story. The sixth is a letter, sealed until somebody opens it.
+
+**The globe.** Spin it, and see where it stops.
+
+Mistakes are part of the fun: arches fall into the stream, prints come out crooked, and spiders slide down trees.
+
+Each of the twenty-four has three settings, help in five steps that costs nothing, and a question for the family at the end. Three have no right answer.
 
 ## Work on it
 
@@ -52,6 +58,9 @@ Every push to `main` tests and publishes the site. See [docs/DEPLOYMENT.md](docs
 | A round, from cloth to answer | `src/game/Round.tsx` |
 | The 24: guess, do, story | `src/game/Level.tsx`, one activity each in `src/levels/` |
 | The 24: words and questions | `src/words/levels/` |
+| Places from memory, letters | `src/game/Scene.tsx`, `src/life/`, `src/words/scenes.ts` |
+| Tap and talk | `src/game/Rec.tsx` |
+| Reading aloud | `src/core/speech.ts`, `public/voice/`, see [docs/VOICE.md](docs/VOICE.md) |
 | Your turn | `src/game/Mine.tsx` |
 | Words, English and Chinese | `src/words/` |
 
@@ -65,4 +74,6 @@ To add an object, see [docs/ADDING_OBJECTS.md](docs/ADDING_OBJECTS.md).
 - Photographs and stories live in one browser on one device. Settings has a backup.
 - Tested in Chromium at phone size. Not yet tested on real phones, in WeChat, or with a screen reader.
 
-Drawings and sounds are original. Fonts are under the SIL Open Font License (`LICENSES/`).
+- Recorded Mandarin is made by a computer voice (Kokoro, Apache-2.0). English uses the voice of the device, which WeChat often lacks.
+
+Drawings and sounds are original. Land outlines: Natural Earth, public domain. Fonts are under the SIL Open Font License (`LICENSES/`).

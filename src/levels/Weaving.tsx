@@ -20,8 +20,10 @@ export default function Weaving({ tier, seed, hint, solved, L, miss, good, done,
   const right = clothRow(tier, start + woven).join();
   const height = total * h + 60;
   const finishUp = () => { setTimeout(() => keep(snapshot(svg.current), L('mine')), 80); done(L('finished')); };
+  const [odd, setOdd] = useState<number[] | null>(null);
   const choose = (o: number[]) => {
-    if (o.join() !== right) { miss(L('step')); return; }
+    if (odd) return;
+    if (o.join() !== right) { setOdd(o); wood(); setTimeout(() => setOdd(null), 1300); miss(L('step')); return; }
     wood(); const k = woven + 1; setWoven(k); if (k === total) finishUp(); else good();
   };
   useHintStage(hint, 4, () => setWoven(w => Math.max(w, total - 1)));
@@ -33,6 +35,7 @@ export default function Weaving({ tier, seed, hint, solved, L, miss, good, done,
       {[...Array(40).keys()].map(i => <path key={i} d={`M${26 + i * 7.9} 14V${height - 14}`} stroke="#F4E7CC" strokeWidth="1.3" opacity=".75" />)}
       <rect x="8" y="6" width="344" height="13" rx="6" fill="#8C5A33" /><rect x="8" y={height - 19} width="344" height="13" rx="6" fill="#8C5A33" />
       {[...Array(woven).keys()].map(r => <g key={r} className={r === woven - 1 && r >= base ? 'throw' : ''}><Row row={clothRow(tier, start + r)} y={height - 22 - (r + 1) * h} h={h} /></g>)}
+      {odd && <g className="odd" data-ui=""><Row row={odd} y={height - 22 - (woven + 1) * h} h={h} /></g>}
       {!solved && <rect data-ui="" x="22" y={height - 23 - (woven + 1) * h} width="316" height={h} fill="none" stroke="#F4E7CC" strokeWidth="2.5" strokeDasharray="7 5" />}
     </svg>
     {!solved && <><p className="ask">{L('which')}</p><div className="strips">{opts.map(o => <button key={o.join()} type="button" className={`strip${hint >= 3 && o.join() === right ? ' glow' : ''}`} aria-label={says(o)} onClick={() => choose(o)}>

@@ -8,7 +8,7 @@ export default function Earth({ tier, hint, solved, L, miss, good, done, say, ph
   const step = [1.8, 1.2, .6][tier];
   const [a, setA] = useState(0), [phase, setPhase] = useState<0|1>(0), [n, setN] = useState(1);
   const hit = Math.abs(a - SHADOW) < .05, big = a * 3.6; // the drawing exaggerates the curve so it can be seen
-  const jump = [10, 5, 5][tier];
+  const jump = 10;
   const record = () => { if (!hit) { miss(a < SHADOW ? L('short') : L('long')); return; } soft(); setPhase(1); say(L('slice')); };
   const measure = () => { if (n !== wedges) { miss(n < wedges ? L('few') : L('many')); return; } done(L('answer')); };
   usePhase(tell, phase);

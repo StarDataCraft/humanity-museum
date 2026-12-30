@@ -15,7 +15,7 @@ export const Relic = ({ f }: { f: Find }) => ({
 const FINDS: Find[] = ['celadon', 'pot', 'spindle', 'wall', 'beads', 'bones'];
 export default function Zimbabwe({ tier, hint, solved, L, miss, good, done, say, phase }: PlayProps) {
   const [seen, setSeen] = useState<Find[]>([]), [k, setK] = useState(-1), [sel, setSel] = useState<Find[]>([]), [open, setOpen] = useState<string[]>([]), [q, setQ] = useState(0);
-  const last = statements.slice(0, [2, 3, 4][tier]);
+  const last = statements.slice(0, [1, 2, 4][tier] + (tier === 0 ? 1 : 0)), many = [1, 2, 3][tier];
   const look = (f: Find) => { pluck(290 + FINDS.indexOf(f) * 45); setSeen(s => [...new Set([...s, f])]); say(L('i_' + f)); };
   const c = claims[Math.max(0, Math.min(k, 2))];
   const pickFind = (f: Find) => { wood(); setSel(s => (s.includes(f) ? s.filter(x => x !== f) : [...s.slice(-1), f])); };
@@ -24,12 +24,12 @@ export default function Zimbabwe({ tier, hint, solved, L, miss, good, done, say,
     good(L('ok_' + c.id)); setSel([]); setK(k + 1);
   };
   const judge = (isOpen: boolean) => { const s = last[q]; if (s.open !== isOpen) { miss(L('r_' + s.id)); return; } setOpen(o => [...o, s.id]); if (q + 1 === last.length) done(L('honest')); else { good(L('r_' + s.id)); setQ(q + 1); } };
-  usePhase(phase, k < 0 ? 0 : k < 3 ? 1 : 2, k < 3 ? k : q);
-  useHintStage(hint, 4, () => { if (k < 0) { setSeen(FINDS); setK(0); } else if (k < 3) setSel([c.needs[0]]); });
-  useHintStage(hint, 5, () => { setK(3); setQ(last.length - 1); setSeen(FINDS); if (!solved) done(L('honest')); });
+  usePhase(phase, k < 0 ? 0 : k < many ? 1 : 2, k < many ? k : q);
+  useHintStage(hint, 4, () => { if (k < 0) { setSeen(FINDS); setK(0); } else if (k < many) setSel([c.needs[0]]); });
+  useHintStage(hint, 5, () => { setK(many); setQ(last.length - 1); setSeen(FINDS); if (!solved) done(L('honest')); });
   if (k < 0) return <><div className="finds">{FINDS.map(f => <Choice key={f} on={seen.includes(f)} glow={hint >= 3 && !seen.includes(f)} onTap={() => look(f)}><svg viewBox="0 0 100 100" aria-hidden="true"><Relic f={f} /></svg><span>{L(f)}</span></Choice>)}</div>
     <Go onTap={() => { setK(0); say(L('begin')); }} off={seen.length < 6} glow={seen.length === 6}>{seen.length < 6 ? L('look', { n: 6 - seen.length }) : L('ready')}</Go></>;
-  if (k < 3) return <><p className="claim">{L('c_' + c.id)}</p><div className="finds">{FINDS.map(f => <Choice key={f} on={sel.includes(f)} glow={hint >= 3 && c.needs.includes(f) && !sel.includes(f)} onTap={() => pickFind(f)}><svg viewBox="0 0 100 100" aria-hidden="true"><Relic f={f} /></svg><span>{L(f)}</span></Choice>)}</div><Go onTap={weigh} off={!sel.length}>{L('support')}</Go></>;
+  if (k < many) return <><p className="claim">{L('c_' + c.id)}</p><div className="finds">{FINDS.map(f => <Choice key={f} on={sel.includes(f)} glow={hint >= 3 && c.needs.includes(f) && !sel.includes(f)} onTap={() => pickFind(f)}><svg viewBox="0 0 100 100" aria-hidden="true"><Relic f={f} /></svg><span>{L(f)}</span></Choice>)}</div><Go onTap={weigh} off={!sel.length}>{L('support')}</Go></>;
   const s = last[q];
   return <><svg className="stage" viewBox="0 0 360 190" role="img" aria-label={L('walls')}><rect width="360" height="190" fill="#CFE0E4" /><path d="M0 130Q90 104 180 126T360 118V190H0Z" fill="#8FA06A" /><path d="M30 166Q30 70 180 66T330 166Q180 190 30 166Z" fill="#A5A298" stroke="#4B4A45" strokeWidth="2" />{[0, 1, 2, 3, 4].map(i => <path key={i} d={`M${34 + i * 2} ${148 - i * 16}Q180 ${168 - i * 18} ${326 - i * 2} ${148 - i * 16}`} fill="none" stroke="#7C7A70" strokeWidth="2" />)}<path d="M214 100Q218 34 232 30Q246 34 250 100Z" fill="#BDB9AC" stroke="#4B4A45" strokeWidth="2" />{[46, 58, 70, 82].map(y => <path key={y} d={`M218 ${y}H246`} stroke="#7C7A70" strokeWidth="2" />)}</svg>
     {!solved && <><p className="claim">{L(s.id)}</p><div className="acts"><button type="button" className={`act${hint >= 3 && !s.open ? ' glow' : ''}`} onClick={() => judge(false)}>{L('strong')}</button><button type="button" className={`act${hint >= 3 && s.open ? ' glow' : ''}`} onClick={() => judge(true)}>{L('stillOpen')}</button></div></>}{void open}</>;

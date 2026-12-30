@@ -23,12 +23,12 @@ def check(g, name): bad.extend(f'{name}: {x}' for x in g.evaluate(LOOK))
 with sync_playwright() as p:
     b = p.chromium.launch(); total = 0
     for lang in os.environ.get('LANGS', 'en,zh').split(','):
-        c = b.new_context(viewport={'width': 390, 'height': 844}, locale='zh-CN' if lang == 'zh' else 'en-GB', reduced_motion='reduce', has_touch=True, is_mobile=True); page = c.new_page(); page.set_default_timeout(5000)
+        c = b.new_context(viewport={'width': 360, 'height': 780}, locale='zh-CN' if lang == 'zh' else 'en-GB', reduced_motion='reduce', has_touch=True, is_mobile=True); page = c.new_page(); page.set_default_timeout(5000)
         page.on('pageerror', lambda e: bad.append('error ' + str(e)[:160])); page.on('console', lambda m: bad.append('console: ' + m.text[:160]) if m.type == 'error' else None)
         for tier in [int(x) for x in os.environ.get('TIERS', '0,1,2').split(',')]:
             for i in ONLY:
                 page.goto(URL); page.evaluate(f"() => localStorage.setItem('humanity.cabinet', JSON.stringify({{ v: 2, sound: false, size: {SIZE} }}))"); page.reload(); page.goto(URL + '#do-' + i); page.wait_for_selector('.guess'); name = f'{lang} {i} {tier}'; total += 1
-                check(page, name + ' question'); page.locator('.guess').nth(0).click(); page.locator('.tiers .btn').nth(tier).click()
+                check(page, name + ' question'); page.locator('.guess').nth(0).click(); page.locator('.tiers summary').click(); page.locator('.tiers .btn').nth(tier).click()
                 if tier == 1: page.screenshot(path=f'{SHOTS}/{lang}-{i}-1.png', full_page=True)
                 page.locator('.btn.main').click(); page.wait_for_selector('.play'); check(page, name + ' start')
                 if tier == 1: page.screenshot(path=f'{SHOTS}/{lang}-{i}-2.png', full_page=True)
@@ -46,7 +46,6 @@ with sync_playwright() as p:
                     nxt = page.locator('.play main .acts .act.strong:not([disabled]), .play main > .go:not([disabled])')
                     dial = page.locator('.play main .dial-row button')
                     if i == 'dutch' or i == 'zimbabwe' or i == 'ananse' or i == 'same' or i == 'jogakbo' or i == 'garden':
-                        if i == 'same' and page.locator('.tags .choice.on').count() == 0 and page.locator('.tags').count(): page.locator('.tags .choice').first.click(); continue
                         if i == 'ananse' and page.locator('.list .act').count(): page.locator('.list .act').first.click(); continue
                         if i == 'garden' and not nxt.count(): page.locator('.stage [role=button]').nth([0, 1, 3, 4, 5, 6, 8, 9, 15, 16][n % 10]).click(); continue
                         if nxt.count(): nxt.last.click(); page.wait_for_timeout(1400 if i == 'dutch' else 10); continue
@@ -63,7 +62,7 @@ with sync_playwright() as p:
                 check(page, name + ' end')
                 if not ok: bad.append(f'{name}: not finished by hand'); page.screenshot(path=f'{SHOTS}/{lang}-{i}-stuck.png'); continue
                 if tier == 1: page.screenshot(path=f'{SHOTS}/{lang}-{i}-3.png', full_page=True)
-                page.locator('.dock .go').click(); page.wait_for_selector('.line'); page.locator('summary').click(); page.wait_for_timeout(120); check(page, name + ' story')
+                page.locator('.dock .go').click(); page.wait_for_selector('.line'); page.locator('summary').first.click(); page.wait_for_timeout(120); check(page, name + ' story')
                 if tier == 1: page.screenshot(path=f'{SHOTS}/{lang}-{i}-4.png', full_page=True)
         c.close()
     b.close()

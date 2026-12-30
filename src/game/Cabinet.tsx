@@ -10,23 +10,28 @@ import { wordsFor } from '../words/levels';
 import { Pic, useMade } from './Level';
 import { things } from './objects';
 import { anyUp, everything } from './order';
-import { Icon, Page, Speech, Sure, fill, useUrl, useWords } from './ui';
+import { Envelope, SceneThumb } from './Scene';
+import { scenes } from '../life/scenes';
+import { sceneWords } from '../words/scenes';
+import { Icon, LangChip, Page, Speech, Sure, fill, svgUrl, useUrl, useWords } from './ui';
 
 /** Things people brought, and separately everything that belongs in the family's book. */
-const useMine = () => { const [every, setL] = useState<Memory[]>([]), load = () => { void all<Memory>('memories').then(x => setL(x.sort((a, b) => a.made.localeCompare(b.made)))).catch(() => setL([])); }; useEffect(load, []); return { l: every.filter(m => m.scene === 'object'), every, load }; };
+const useMine = () => { const [every, setL] = useState<Memory[]>([]), load = () => { void all<Memory>('memories').then(x => setL(x.sort((a, b) => a.made.localeCompare(b.made)))).catch(() => setL([])); }; useEffect(load, []); return { l: every.filter(m => ['object', 'place', 'letter'].includes(m.scene ?? '')), every, load }; };
 function Mine({ m }: { m: Memory }) {
   const w = useWords(), u = useUrl(m.photo), open = m.played;
-  return <button type="button" className="niche own" onClick={() => go((open ? 'mine-' : 'guess-') + m.id)}>{open ? <span className="shot"><img src={u} alt="" /></span> : <svg viewBox="0 0 360 300" aria-hidden="true"><Cloth id="mine" c="#D0452F" f="#A33121" /></svg>}<span className="tag">{open ? m.title : fill(w.brought, { who: m.who })}</span></button>;
+  const look = m.scene === 'object' ? 'guess-' : 'find-', tag = m.scene === 'letter' ? m.title : m.scene === 'place' ? (m.who ? fill(w.sc.of, { who: m.who, title: m.title }) : m.title) : open ? m.title : fill(w.brought, { who: m.who });
+  return <button type="button" className="niche own" onClick={() => go((open ? 'mine-' : look) + m.id)}>{m.scene === 'letter' ? <Envelope /> : open ? <span className="shot"><img src={m.picture ? svgUrl(m.picture) : u} alt="" /></span> : <svg viewBox="0 0 360 300" aria-hidden="true"><Cloth id="mine" c="#D0452F" f="#A33121" /></svg>}<span className="tag">{tag}</span></button>;
 }
 export function Cabinet() {
   const w = useWords(), s = useSave(), { l } = useMine(), { made } = useMade(), n = everything.filter(x => s.found[x.id]).length;
-  return <div className="page cabinet"><Speech /><header><button type="button" className="chip" onClick={() => set({ lang: s.lang === 'en' ? 'zh' : 'en' })} lang={s.lang === 'en' ? 'zh' : 'en'}>{w.other}</button><span className="grow" /><button type="button" className="chip" aria-label={w.listen} onClick={() => speak(`${w.ask} ${w.sub}`)}><Icon n="listen" /></button><button type="button" className="chip" aria-label={w.prefs} onClick={() => go('prefs')}><Icon n="gear" /></button></header>
+  return <div className="page cabinet"><Speech /><header><LangChip /><span className="grow" /><button type="button" className="chip" onClick={() => speak(`${w.ask} ${w.sub}`)}><Icon n="listen" />{w.listen}</button><button type="button" className="chip" aria-label={w.prefs} onClick={() => go('prefs')}><Icon n="gear" /></button></header>
     <main><div className="title"><p>{w.name}</p><h1>{w.ask}</h1><p className="sub">{w.sub}</p></div>
-      <button type="button" className="btn main wide" onClick={() => go(anyUp(s.found))}>{w.lv.surprise}</button>
+      <div className="two starts"><button type="button" className="btn main" onClick={() => go(anyUp(s.found))}>{w.lv.surprise}</button><button type="button" className="btn main globebtn" onClick={() => go('globe')}><Icon n="globe" />{w.globe.short}</button></div>
       {n > 0 && <p className="count">{n === everything.length ? w.lv.all : fill(w.lv.count, { n, m: everything.length })}</p>}
       <div className="shelves">{things.map((t, i) => { const open = !!s.found[t.id], o = w.objects[t.id]; return <button key={t.id} type="button" className={`niche n${i}`} style={{ background: t.bg, color: t.ink }} onClick={() => go('look-' + t.id)}><svg viewBox="0 0 360 300" aria-hidden="true">{open ? <Thing id={t.id} /> : <Cloth id={t.id} c={t.cloth} f={t.fold} />}</svg><span className="tag">{open ? o.name : w.lift}</span><span className="sr">{open ? w.uncovered : w.covered}</span></button>; })}
         <button type="button" className={`niche bring${l.length ? '' : ' alone'}`} onClick={() => go('mine')}><Icon n="camera" /><strong>{w.mineTitle}</strong><span>{w.mineNote}</span></button>{l.map(m => <Mine key={m.id} m={m} />)}</div>
       {s.theory.trim() && s.found.dodeca && <blockquote><small>{w.theory}</small>{s.theory}</blockquote>}
+      <section className="shelf places"><h2>{w.sc.head}</h2><p>{w.sc.headNote}</p><div className="shelves">{scenes.map(d => <button key={d.id} type="button" className="niche scene" onClick={() => go('scene-' + d.id)}>{d.kind === 'letter' ? <Envelope /> : <SceneThumb def={d} />}<span className="tag">{sceneWords[s.lang].scenes[d.id].title}</span></button>)}</div></section>
       {shelves.map(sh => <section key={sh} className="shelf"><h2>{w.lv.shelves[sh]}</h2><div className="shelves">{levels.filter(x => x.shelf === sh).map(x => { const open = !!s.found[x.id], t = wordsFor(s.lang, x.id); return <button key={x.id} type="button" data-id={x.id} className={`niche ask${open ? ' open' : ''}`} style={{ background: x.theme.bg, color: x.theme.ink }} onClick={() => go('do-' + x.id)}>{open ? <Pic id={x.id} svg={made[x.id]?.svg} /> : <svg viewBox="0 0 360 300" aria-hidden="true"><Cloth id={x.id} c={x.theme.accent} f={fold(x.theme.accent)} /></svg>}<span className="tag">{open ? t.title : t.q}</span><span className="sr">{open ? w.uncovered : w.covered}</span></button>; })}</div></section>)}</main></div>;
 }
 export function Prefs() {

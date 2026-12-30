@@ -26,7 +26,7 @@ def finish_try(g, o):
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
     for lang, loc in (('en', 'en-GB'), ('zh', 'zh-CN')):
-        c = b.new_context(viewport={'width': 390, 'height': 844}, locale=loc, has_touch=True, is_mobile=True, permissions=['microphone'], reduced_motion='reduce'); g = c.new_page()
+        c = b.new_context(viewport={'width': 360, 'height': 780}, locale=loc, has_touch=True, is_mobile=True, permissions=['microphone'], reduced_motion='reduce'); g = c.new_page()
         g.on('pageerror', lambda e: bad.append('error: ' + str(e)[:200])); g.on('console', lambda m: bad.append('console: ' + m.text[:160]) if m.type == 'error' else None)
         snap = lambda n, full=False: g.screenshot(path=f'{SHOTS}/{lang}-{n}.png', full_page=full)
         g.goto(URL); g.wait_for_selector('.shelves'); snap('home', True); check(g, lang + ' home')
@@ -46,15 +46,30 @@ with sync_playwright() as p:
         g.goto(URL + '#mine'); snap('mine-0'); check(g, 'mine'); g.set_input_files('input[data-pic]', PHOTO); g.wait_for_selector('.spotpic img'); g.wait_for_timeout(200); g.locator('.spotpic').click(position={'x': 90, 'y': 230}); snap('mine-1', True); check(g, 'spot'); g.locator('.btn.main').click()
         g.locator('.btn.main').click(); g.wait_for_selector('.alert'); g.fill('#truth', 'Butter mould' if lang == 'en' else '月饼模子'); [g.locator('.withbtn .btn').nth(i).click() for i in (0, 1)]; g.fill('#owner', 'Grandma' if lang == 'en' else '外婆'); snap('mine-2', True); check(g, 'trick'); g.locator('.btn.main').click(); g.wait_for_selector('.centre'); snap('mine-3'); check(g, 'pass')
         g.locator('.btn.main').click(); g.wait_for_selector('.close'); g.wait_for_timeout(150); snap('mine-4', True); [g.locator('main > .btn').first.click() for _ in range(3)]; snap('mine-5', True); check(g, 'guess'); g.locator('.guess').first.click(); g.locator('.btn.main').click(); g.wait_for_selector('.story'); snap('mine-6', True); check(g, 'story')
-        g.locator('.story > .btn').first.click(); g.wait_for_selector('.rec'); g.wait_for_timeout(1500); g.locator('.rec').click(); g.wait_for_selector('.story audio'); g.locator('.story > .btn.wide').first.click(); g.fill('#story', 'She used it every autumn.'); g.locator('.btn.main').click(); g.wait_for_selector('.own'); snap('mine-7', True); check(g, 'kept')
+        g.locator('.story .talk').click(); g.wait_for_selector('.live'); g.wait_for_timeout(1500); g.locator('.btn.rec').click(); g.wait_for_selector('.story audio'); g.locator('.story > .btn.wide').first.click(); g.fill('#story', 'She used it every autumn.'); g.locator('.btn.main').click(); g.wait_for_selector('.own'); snap('mine-7', True); check(g, 'kept')
         g.reload(); g.wait_for_selector('.own'); g.wait_for_selector('main audio'); g.goto(URL); g.wait_for_selector('.niche.own'); g.wait_for_timeout(200); snap('home-full', True)
-        g.locator('main > .btn.main').click(); g.wait_for_selector('.askpage'); g.goto(URL + '#do-ananse'); g.wait_for_selector('.askpage'); g.locator('.foot .btn.quiet').click(); g.wait_for_selector('h1.line'); g.locator('.bridge .btn').first.click(); g.fill('.bridge textarea', 'How to be patient.'); g.locator('.bridge .btn').first.click(); g.wait_for_selector('.bridge .btn:disabled'); check(g, 'answer written')
+        g.locator('.starts .btn').first.click(); g.wait_for_selector('.askpage'); g.goto(URL + '#do-ananse'); g.wait_for_selector('.askpage'); g.locator('.foot .btn.quiet').click(); g.wait_for_selector('h1.line'); g.locator('.bridge .talk').click(); g.wait_for_selector('.live'); g.wait_for_timeout(1200); g.locator('.btn.rec').click(); g.wait_for_selector('.bridge audio'); g.locator('.talkbox > .btn').click(); g.fill('.bridge textarea', 'How to be patient.'); g.wait_for_timeout(700); g.wait_for_selector('.small.kept'); check(g, 'answer written')
         g.reload(); g.wait_for_selector('.bridge textarea'); g.wait_for_timeout(150)
         if g.input_value('.bridge textarea') != 'How to be patient.': bad.append('written answer was lost')
+        g.wait_for_selector('.bridge audio')
+        # a place from memory with one lie in it, and a letter
+        for k, d in enumerate(['room', 'table', 'satchel', 'way', 'shop']):
+            g.goto(URL + '#scene-' + d); g.wait_for_selector('.place'); check(g, d + ' place')
+            for i in (0, 1, 2):
+                if d != 'room': g.locator('.thing').nth(i).click()
+                g.locator('.place .hit').nth(i * 2 if d != 'room' else i).click()
+            g.locator('.foot .btn.main').click(); g.locator('.thing').nth(2).click(); g.fill('#owner', 'Grandma' if lang == 'en' else '外婆'); snap('place-' + d, True); check(g, d + ' lie'); g.locator('main > .btn.main').click(); g.wait_for_selector('.centre'); check(g, d + ' pass'); g.locator('.btn.main').click(); g.wait_for_selector('.place')
+            for i in range(4):
+                if g.locator('.story').count(): break
+                g.locator('.place .hit').nth(i).click(); g.wait_for_timeout(40); check(g, d + ' search')
+            g.wait_for_selector('.story'); check(g, d + ' found'); g.locator('.story > .btn.main').click(); g.wait_for_selector('.art.kept'); check(g, d + ' kept'); snap('kept-' + d, True)
+        g.goto(URL + '#scene-letter'); g.fill('#to', 'Tom' if lang == 'en' else '小明'); g.locator('summary').click(); g.locator('details .btn').nth(1).click(); check(g, 'letter'); g.locator('main > .btn.main').click(); g.wait_for_selector('.centre'); check(g, 'sealed'); g.locator('.btn.main').click(); g.wait_for_selector('.own'); check(g, 'opened')
+        g.goto(URL + '#globe'); g.wait_for_selector('.globe'); check(g, 'globe'); g.locator('main > .btn.main').click(); g.wait_for_selector('.stopped'); check(g, 'globe stopped'); g.locator('.stopped .btn.main').click(); g.wait_for_selector('.centre, .askpage')
+        g.goto(URL); g.wait_for_timeout(200); snap('home-all', True); check(g, 'home all')
         g.goto(URL + '#prefs'); g.wait_for_timeout(200); snap('prefs', True); check(g, 'prefs')
         with g.expect_download() as d: g.locator('.list .btn').nth(4).click()
         f = tempfile.mktemp('.json'); d.value.save_as(f); ms = json.load(open(f))['memories']; m = ms[0]
-        if len(ms) != 2: bad.append('backup should hold the object and the answer')
+        if len(ms) != 8: bad.append(f'backup should hold eight things, not {len(ms)}')
         if base64.b64decode(m['photoData'].split(',')[1]) != open(PHOTO, 'rb').read(): bad.append('photograph changed in backup')
         c2 = b.new_context(locale=loc); h = c2.new_page(); h.goto(URL + '#prefs'); h.set_input_files('input[type=file]', f); h.wait_for_selector('.alert'); h.goto(URL); h.wait_for_selector('.niche.own'); c2.close()
         g.locator('.sizes .btn').nth(3).click(); g.locator('[role=switch]').first.click()
@@ -62,4 +77,4 @@ with sync_playwright() as p:
         g.goto(URL + '#look-goggles'); g.locator('.btn.main').click(); g.locator('.guess').first.click(); g.locator('.btn.main').click(); g.locator('.acts .btn').nth(2).click(); snap('big-try', True); check(g, 'largest try')
         g.wait_for_timeout(500); c.set_offline(True); g.goto(URL + '#'); g.reload(); g.wait_for_selector('.shelves'); g.goto(URL + '#do-arch'); g.wait_for_selector('.askpage'); c.close()
     b.close()
-seen = list(dict.fromkeys(bad)); print(f'5 objects and 1 from home, 2 languages: {len(seen)} problems'); print('\n'.join(seen[:50])); sys.exit(1 if seen else 0)
+seen = list(dict.fromkeys(bad)); print(f'5 objects, 1 from home, 5 places, 1 letter, the globe, 2 languages: {len(seen)} problems'); print('\n'.join(seen[:50])); sys.exit(1 if seen else 0)

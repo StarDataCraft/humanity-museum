@@ -32,9 +32,9 @@ export default function TimberLevel({ tier, seed, hint, solved, L, miss, good, d
   const rack = useMemo(() => shuffle(list, rng(seed)), [seed, tier]);
   const [up, setUp] = useState(0);
   const [shake, setShake] = useState(false);
-  const all = up === list.length;
+  const [drop, setDrop] = useState<Timber | null>(null), all = up === list.length;
   const add = (p: Timber) => {
-    if (p !== list[up]) { const need = restsOn(p, tier); miss(L('needs_' + (need && list.indexOf(need) >= up ? need : 'cap'))); return; }
+    if (p !== list[up]) { setDrop(p); drum(.5); setTimeout(() => setDrop(null), 1300); const need = restsOn(p, tier); miss(L('needs_' + (need && list.indexOf(need) >= up ? need : 'cap'))); return; }
     wood(); setUp(up + 1); good(up + 1 === list.length ? L('ready') : undefined);
   };
   const test = () => { drum(); drum(0.3); drum(0.6); setShake(true); setTimeout(() => { setShake(false); done(L('held')); }, 1800); };
@@ -46,6 +46,7 @@ export default function TimberLevel({ tier, seed, hint, solved, L, miss, good, d
       <path d="M0 372Q80 362 180 372T360 368V400H0Z" fill="#B9B4A2" />
       <g fill="none" stroke="#8D8A7D" strokeWidth="1.6" strokeDasharray="4 6" opacity={hint >= 3 ? 1 : .55}>{!all && <g className="ghost"><TimberPart p={list[up]} tier={tier} /></g>}</g>
       <TimberPart p="post" tier={tier} />
+      {drop && <g key={drop} className="tumble" style={{ ['--k' as string]: 4 }}><TimberPart p={drop} tier={tier} /></g>}
       {list.slice(0, up).map((p, i) => <g key={p} className={shake ? 'sway' : 'settle'} style={{ ['--k' as string]: i + 1, transformOrigin: '180px 296px' }}><TimberPart p={p} tier={tier} /></g>)}
     </Stage>
     {!solved && (all ? <Go onTap={test} off={shake} glow>{L('test')}</Go> : <div className="tray wide-tray">{rack.filter(p => list.indexOf(p) >= up).map(p =>

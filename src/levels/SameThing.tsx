@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { PlayProps } from '../core/types';
-import { Choice, Dial, Go, useHintStage, usePhase } from './kit';
+import { Go, useHintStage, usePhase } from './kit';
 import { snapshot, Pic } from './kit';
 import { soft } from '../core/audio';
 
@@ -11,25 +11,23 @@ export const Case = ({ c }: { c: string }) => ({
   recipe: <g><path d="M22 14H86L98 26V100H22Z" fill="#F5EEDC" stroke="#6B5A3A" strokeWidth="2" /><path d="M34 32H76M34 44H86M34 56H82M34 68H86M34 80H64" stroke="#5A4A78" strokeWidth="3" /><path d="M44 54l22 6M70 76q8 8 16 0" stroke="#B3392B" strokeWidth="3" fill="none" /><circle cx="78" cy="88" r="8" fill="#C98A4B" opacity=".5" /></g>,
   you: <g><circle cx="36" cy="48" r="13" fill="#D9A77A" stroke="#4A2E16" strokeWidth="2" /><path d="M20 96Q20 64 36 64T52 96Z" fill="#C24A4F" stroke="#4A2E16" strokeWidth="2" /><circle cx="78" cy="32" r="16" fill="#C9966B" stroke="#4A2E16" strokeWidth="2" /><path d="M62 32Q60 14 78 14T94 32Q88 22 78 22T62 32Z" fill="#D8D8D8" stroke="#4A2E16" strokeWidth="2" /><path d="M54 96Q54 52 78 52T102 96Z" fill="#33608C" stroke="#4A2E16" strokeWidth="2" /></g>,
 } as Record<string, JSX.Element>)[c];
-const WHY = ['stuff', 'shape', 'use', 'care', 'name'];
 export default function SameThing({ tier, hint, solved, L, say, done, keep, phase }: PlayProps) {
   const cases = ['ship', 'shrine', 'mosque', 'recipe', 'you'].slice(0, [3, 4, 5][tier]);
-  const [k, setK] = useState(0), [v, setV] = useState(3), [why, setWhy] = useState<string[]>([]), [stage, setStage] = useState<0|1>(0), [log, setLog] = useState<{ c: string; v: number; why: string[] }[]>([]);
+  const [k, setK] = useState(0), [v, setV] = useState(3), [stage, setStage] = useState<0|1>(0), [log, setLog] = useState<{ c: string; v: number }[]>([]);
   const c = cases[Math.min(k, cases.length - 1)];
-  const listen = () => { soft(); setStage(1); say(L('v_' + c)); };
+  const listen = (n: number) => { soft(); setV(n); setStage(1); };
+  const three = (on: (n: number) => void) => <div className="list">{([[1, 'p1'], [3, 'p3'], [5, 'p5']] as [number, string][]).map(([n, k2]) => <button key={n} type="button" className={`act${stage && v === n ? ' on' : ''}${hint >= 3 && !stage && n === 3 ? ' glow' : ''}`} onClick={() => on(n)}>{L(k2)}</button>)}</div>;
   const settle = () => {
-    const l = [...log, { c, v, why }]; setLog(l); setWhy([]); setV(3); setStage(0);
+    const l = [...log, { c, v }]; setLog(l); setV(3); setStage(0);
     if (k + 1 < cases.length) { setK(k + 1); say(L('nextCase')); } else { setK(k + 1); done(L('thanks')); setTimeout(() => { const s = document.querySelector<SVGSVGElement>('#line-svg'); keep(snapshot(s), L('mine')); }, 120); }
   };
   usePhase(phase, 0, k);
-  useHintStage(hint, 4, () => { if (!why.length) setWhy(['care']); });
-  useHintStage(hint, 5, () => { if (!solved) { setLog(l => (l.length ? l : [{ c, v, why }])); setK(cases.length); done(L('thanks')); } });
+  useHintStage(hint, 4, () => { if (!stage) listen(3); });
+  useHintStage(hint, 5, () => { if (!solved) { setLog(l => (l.length ? l : [{ c, v }])); setK(cases.length); done(L('thanks')); } });
   if (solved || k >= cases.length) return <svg id="line-svg" className="stage" viewBox="0 0 360 340" role="img" aria-label={L('yourLine')}><rect width="360" height="340" fill="#F1ECE2" /><path d="M30 300H330" stroke="#5A4A78" strokeWidth="5" strokeLinecap="round" />{[1, 2, 3, 4, 5].map(i => <circle key={i} cx={30 + (i - 1) * 75} cy="300" r="6" fill="#5A4A78" />)}
     {log.map((e, i) => { const at = 30 + (e.v - 1) * 75, up = log.slice(0, i).filter(x => x.v === e.v).length; return <g key={e.c} transform={`translate(${Math.min(290, Math.max(4, at - 32))} ${222 - up * 68}) scale(.56)`}><Case c={e.c} /></g>; })}</svg>;
   return <>
     <div className="case"><Pic size={190} vb="0 0 120 108"><Case c={c} /></Pic><p>{L('s_' + c)}</p></div>
-    <Dial label={L('is')} value={v} min={1} max={5} onChange={setV} ends={[L('same'), L('other')]} show={L('p' + v)} />
-    {stage === 0 ? <><p className="ask">{L('why')}</p><div className="tags">{WHY.map(w => <Choice key={w} wide on={why.includes(w)} onTap={() => setWhy(a => (a.includes(w) ? a.filter(x => x !== w) : [...a, w]))}>{L(w)}</Choice>)}</div><Go onTap={listen} off={!why.length}>{L('listen')}</Go></>
-      : <><blockquote>{L('v_' + c)}</blockquote><Go onTap={settle}>{L('settle')}</Go></>}
+    {stage === 0 ? <><p className="ask">{L('is')}</p>{three(listen)}</> : <><blockquote key={c}>{L('v_' + c)}</blockquote><p className="ask">{L('still')}</p>{three(setV)}<Go onTap={settle} glow={hint >= 3}>{L('settle')}</Go></>}
   </>;
 }

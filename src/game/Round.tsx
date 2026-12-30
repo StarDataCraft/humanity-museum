@@ -7,6 +7,7 @@ import { Chart, Cloth, Dodeca, Goggles, Incense, Khipu, KhipuNear, Maze, OnEnd, 
 import type { Thing as T } from './objects';
 import { nextUp } from './order';
 import { tries } from './Tries';
+import { Talk } from './Rec';
 import { Icon, Page, Stage, Tap, fill, tint, useWords } from './ui';
 
 type Step = 'cloth'|'glance'|'hands'|'wait'|'tell';
@@ -17,7 +18,7 @@ const Near = ({ id }: { id: ObjId }) => id === 'goggles' ? <g transform="rotate(
 export function Round({ t }: { t: T }) {
   const w = useWords(), o = w.objects[t.id], save = useSave();
   const [step, setStep] = useState<Step>('cloth'), [who, setWho] = useState(0), [trail, setTrail] = useState<number[][]>([[]]), [act, setAct] = useState<Act | null>(null), [k, setK] = useState(0), [seen, setSeen] = useState<Act[]>([]), [tried, setTried] = useState(false);
-  const last = (g: number[]) => g[g.length - 1], all = trail.every(g => g.length), Try = tries[t.id];
+  const all = trail.every(g => g.length), Try = tries[t.id];
   useEffect(() => { scrollTo(0, 0); }, [step]);
   useEffect(() => { if (step !== 'wait') return; roll(); const id = setTimeout(() => { tada(); set({ found: { ...save.found, [t.id]: Date.now() } }); setStep('tell'); }, 1500); return () => clearTimeout(id); }, [step]); // eslint-disable-line
   const guess = (i: number) => { wood(); setTrail(tr => tr.map((g, j) => (j === who && last(g) !== i ? [...g, i] : g))); };
@@ -41,15 +42,16 @@ export function Round({ t }: { t: T }) {
 
   if (step === 'wait') return <div className="page wait" style={S} role="status"><p>{w.wait}</p></div>;
 
-  return <Page style={S} read={`${o.line} ${o.name}, ${o.where}. ${o.more} ${w.trueStory}. ${o.know} ${o.home}`} cls="tell">
+  return <Page style={S} read={`${o.line} ${o.name}. ${o.where}. ${o.more} ${w.trueStory}. ${o.know} ${o.home}`} cls="tell">
     <Stage label={o.line} cls="world"><World id={t.id} /></Stage><h1 className="line">{o.line}</h1><p className="small">{o.name} · {o.where}</p>
-    <ul className="trail">{trail.map((g, j) => g.length > 0 && <li key={j}>{trail.length > 1 && <i className={'tk k' + j}>{j + 1}</i>}<span>{w.youSaid}{save.lang === 'zh' ? '：' : ': '}{g.length > 1 ? fill(w.firstThen, { a: o.guesses[g[0]], b: o.guesses[last(g)] }) : fill(w.only, { a: o.guesses[g[0]] })}{t.truth !== null && last(g) === t.truth && <strong> {w.hit}</strong>}{t.truth === null && <strong> {w.noOne}</strong>}</span></li>)}</ul>
+    <ul className="trail">{trail.map((g, j) => g.length > 0 && <li key={j}>{trail.length > 1 && <i className={'tk k' + j}>{j + 1}</i>}<span>{w.youSaid}{save.lang === 'zh' ? '：' : ': '}{g.length > 1 ? fill(w.firstThen, { a: o.guesses[g[0]], b: o.guesses[last(g)!] }) : fill(w.only, { a: o.guesses[g[0]] })}{t.truth !== null && last(g) === t.truth && <strong> {w.hit}</strong>}{t.truth === null && <strong> {w.noOne}</strong>}</span></li>)}</ul>
     <p>{o.more}</p>
     {t.truth === null && <label className="field"><span>{w.theoryAsk}</span><textarea id="theory" rows={2} value={save.theory} onChange={e => set({ theory: e.target.value })} /><small>{w.theoryNote}</small></label>}
     <details><summary>{w.trueStory}</summary><p>{o.know}</p><p className="small">{w.drawn}</p><ul className="src">{t.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></li>)}</ul></details>
-    <section className="bridge"><p>{w.turn}</p><h2>{o.home}</h2><button type="button" className="btn wide" onClick={() => go('mine')}><Icon n="camera" />{w.mineTitle}</button></section>
+    <section className="bridge"><p>{w.turn}</p><h2>{o.home}</h2><Talk id={t.id} title={o.name} ask={o.home} /><button type="button" className="btn wide" onClick={() => go('mine')}><Icon n="camera" />{w.mineTitle}</button></section>
     <button type="button" className="btn main wide" onClick={() => go(next)}>{next ? w.next : w.cabinet}</button>{next && <button type="button" className="btn quiet" onClick={() => go('')}>{w.cabinet}</button>}</Page>;
 }
-function Who({ trail, who, setWho, names, label }: { trail: number[][]; who: number; setWho: (n: number) => void; names: (i: number) => string; label: string }) {
+export const last = (g: number[]): number | undefined => g[g.length - 1];
+export function Who({ trail, who, setWho, names, label }: { trail: number[][]; who: number; setWho: (n: number) => void; names: (i: number) => string; label: string }) {
   return <div className="who" role="group" aria-label={label}>{trail.map((_, i) => <button key={i} type="button" className={`btn${who === i ? ' on' : ''}`} aria-pressed={who === i} onClick={() => setWho(i)}><i className={'tk k' + i}>{i + 1}</i>{names(i)}</button>)}</div>;
 }

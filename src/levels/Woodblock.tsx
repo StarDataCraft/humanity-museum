@@ -41,7 +41,7 @@ export function PrintArt({ hour = 'dawn' as Hour }) {
   return <g><rect width="300" height="380" fill="#F2EAD6" />{(['sky', 'sun', 'sea', 'hill', 'key'] as Block[]).map(b => <PrintLayer key={b} b={b} hour={hour} />)}</g>;
 }
 const STEP = 9;
-export default function Woodblock({ tier, seed, hint, solved, L, miss, good, done, keep, phase }: PlayProps) {
+export default function Woodblock({ tier, seed, hint, solved, L, miss, good, done, keep, phase, say }: PlayProps) {
   const r = useMemo(() => rng(seed), [seed]);
   const order = blocksFor(tier);
   const offs = useMemo(() => order.map(() => startOffset(tier, r)), [seed, tier]);
@@ -50,6 +50,7 @@ export default function Woodblock({ tier, seed, hint, solved, L, miss, good, don
   const [held, setHeld] = useState<Block | null>(null);
   const [off, setOff] = useState({ x: 0, y: 0 });
   const rack = useMemo(() => shuffle(order, r), [seed, tier]);
+  const [laid, setLaid] = useState<{ x: number; y: number }[]>([]), crooked = laid[n - 1] && (laid[n - 1].x !== 0 || laid[n - 1].y !== 0), at = (b: Block) => { const l = laid[order.indexOf(b)]; return l ? `translate(${l.x * STEP} ${l.y * STEP})` : undefined; };
   const svg = useRef<SVGSVGElement>(null);
   const cur = order[n];
   const merged = (b: Block) => (b === 'sky' && !order.includes('sun')) || (b === 'sea' && !order.includes('hill'));
@@ -59,10 +60,10 @@ export default function Woodblock({ tier, seed, hint, solved, L, miss, good, don
     wood(); setHeld(b); setOff(offs[n]); good(L('slide'));
   };
   const rub = () => {
-    if (off.x || off.y) { miss(L('beside')); return; }
-    const k = n + 1; setN(k); setHeld(null); soft();
-    if (k === order.length) { setTimeout(() => keep(snapshot(svg.current), L('mine')), 60); done(L('printed')); } else good(L('clean'));
+    const k = n + 1, bent = !!(off.x || off.y), any = bent || laid.some(l => l.x || l.y); setLaid(l => [...l.slice(0, n), off]); setN(k); setHeld(null); soft();
+    if (k === order.length) { setTimeout(() => keep(snapshot(svg.current), L('mine')), 60); done(L(any ? 'only' : 'printed')); } else if (bent) say(L('beside')); else good(L('clean'));
   };
+  const redo = () => { wood(); setN(n - 1); setLaid(l => l.slice(0, n - 1)); setHeld(order[n - 1]); setOff(laid[n - 1]); };
   const nudge = (x: number, y: number) => { wood(); setOff(o => ({ x: Math.max(-5, Math.min(5, o.x + x)), y: Math.max(-5, Math.min(5, o.y + y)) })); };
   usePhase(phase, !hour ? 2 : held ? 1 : 0, n);
   useHintStage(hint, 4, () => { if (!hour) setHour('dawn'); if (!solved && n < order.length) { if (!held) setHeld(cur); setOff({ x: 0, y: 0 }); } });
@@ -76,9 +77,9 @@ export default function Woodblock({ tier, seed, hint, solved, L, miss, good, don
   return <>
     <svg ref={svg} className="stage tall" viewBox="0 0 300 380" role="img" aria-label={L('sheet')}>
       <rect width="300" height="380" fill="#F2EAD6" />
-      {order.slice(0, n).filter(b => b !== 'key').map(b => <PrintLayer key={b} b={b} hour={hour} merged={merged(b)} />)}
+      {order.slice(0, n).filter(b => b !== 'key').map(b => <g key={b} transform={at(b)}><PrintLayer b={b} hour={hour} merged={merged(b)} /></g>)}
       {held && held !== 'key' && <g transform={`translate(${off.x * STEP} ${off.y * STEP})`} opacity=".78" data-ui=""><PrintLayer b={held} hour={hour} merged={merged(held)} /></g>}
-      {(n > 0) && <PrintLayer b="key" hour={hour} />}
+      {(n > 0) && <g transform={at('key')}><PrintLayer b="key" hour={hour} /></g>}
       {held === 'key' && <g transform={`translate(${off.x * STEP} ${off.y * STEP})`} data-ui=""><PrintLayer b="key" hour={hour} /></g>}
       {held && <g data-ui="" fill="none" strokeWidth="5">
         <path d="M14 338V366H42M150 368H184" stroke="#22303F" />
@@ -90,7 +91,7 @@ export default function Woodblock({ tier, seed, hint, solved, L, miss, good, don
       <Go onTap={rub} glow={hint >= 3 && !off.x && !off.y}>{L('rub')}</Go>
       <button type="button" className={hint >= 3 && off.x < 0 ? 'glow' : ''} aria-label={L('right')} onClick={() => nudge(1, 0)}>→</button>
       <button type="button" className={hint >= 3 && off.y < 0 ? 'glow' : ''} aria-label={L('down')} onClick={() => nudge(0, 1)}>↓</button>
-    </div> : <><p className="ask">{L('nextBlock')}</p><div className="tray">{rack.filter(b => !order.slice(0, n).includes(b)).map(b =>
+    </div> : <>{crooked && <button type="button" className="act" onClick={redo}>{L('redo')}</button>}<p className="ask">{L('nextBlock')}</p><div className="tray">{rack.filter(b => !order.slice(0, n).includes(b)).map(b =>
       <Choice key={b} glow={hint >= 3 && b === cur} onTap={() => take(b)} label={L('b_' + b)}>
         <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#D8BE93" /><PrintLayer b={b} hour={hour} merged={merged(b)} /></svg></Choice>)}</div></>)}
   </>;

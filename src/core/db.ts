@@ -4,6 +4,8 @@ export interface Memory {
   scene?: string; prompt?: string; picture?: string; // picture = SVG drawn in a scene
   /** For an object that somebody brought: two untrue answers, where the close-up starts (percent), and whether anyone has guessed yet. */
   lies?: string[]; spot?: [number, number]; played?: boolean;
+  /** For a remembered place: which scene, which years, what stands on which spot. The untrue thing is lies[0]. */
+  place?: string; decade?: number; placed?: [number, string][]; to?: string;
   photo?: Blob; photoName?: string; audio?: Blob; audioType?: string;
 }
 export interface Creation { id: string; title: string; svg: string; made: string }

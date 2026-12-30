@@ -11,7 +11,7 @@
 .play .act.quiet{background:none}
 .play .act.span{grid-column:1/-1}
 .play .go:disabled,.play .act:disabled,.play .choice:disabled{opacity:.5;cursor:default}
-.play .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.2rem),1fr));gap:10px;width:100%}
+.play .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.4rem),1fr));gap:10px;width:100%}
 .play .acts.four{grid-template-columns:repeat(4,1fr)}
 .play .list{display:grid;gap:10px;width:100%}
 .play .glow{animation:glow 1.5s ease-in-out infinite alternate;box-shadow:0 0 0 5px #E9A23B!important}
@@ -30,7 +30,7 @@
 .play .turbine{animation:turn 7s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}
 .play>main{flex:1;width:100%;max-width:620px;margin:0 auto;padding:0 var(--pad) 18px;display:grid;gap:14px;align-content:start;justify-items:center}
-.play .stage{overflow:hidden;display:block;width:100%;max-width:min(100%,54vh);min-width:min(100%,320px);height:auto;border-radius:4px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.play .stage{overflow:hidden;display:block;width:100%;max-width:min(100%,42vh);min-width:min(100%,280px);height:auto;border-radius:4px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .play .stage.tall{max-width:min(82%,46vh);min-width:260px;box-shadow:0 8px 20px -10px #0007}
 .play .stage.small{max-width:min(100%,336px)}
 .play .stage.short{max-width:300px}
@@ -53,7 +53,7 @@
 .play .choice.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
 .play .choice.wide{padding:10px 14px}
 .play .choice svg{display:block;width:100%;height:auto;max-height:84px}
-.play .tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:10px;width:100%;max-width:480px}
+.play .tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;width:100%;max-width:480px}
 .play .tray .choice{grid-template-rows:1fr auto}
 .play .tray .choice svg{height:60px;width:100%}
 .play .tray.three{grid-template-columns:repeat(3,1fr)}
@@ -123,3 +123,13 @@
 .play .steppers strong{text-align:center;font-size:1.3rem}
 .play small{font-size:.8rem;line-height:1.35}
 .play .glyphs .han,.play .tray .han{font-size:40px;line-height:1.1}.play .glyphs small{font-size:min(.76rem,19px)}.play .trio .choice{font-size:min(.9rem,21px);padding:5px 2px}
+.play .tumble{transform-box:fill-box;transform-origin:center;animation:tumble 1.15s cubic-bezier(.5,0,.9,.6) both}
+@keyframes tumble{12%{transform:rotate(calc(var(--k)*1deg))}100%{transform:translate(calc(var(--k)*5px),260px) rotate(calc(var(--k)*30deg))}}
+.play .odd{animation:odd 1.3s ease-in-out both}
+@keyframes odd{0%{transform:translateX(-320px)}25%,60%{transform:none}40%{transform:translateX(5px)}50%{transform:translateX(-5px)}100%{transform:translateX(330px)}}
+.play .slipback{animation:slipback 1.3s ease-in-out}
+@keyframes slipback{0%{transform:none}55%{transform:translateY(-46px)}65%{transform:translateY(-44px)}100%{transform:none}}
+.play .climb{animation:climb 1.1s ease-out forwards}
+@keyframes climb{to{transform:translateY(-72px)}}
+@media (prefers-reduced-motion:reduce){.play .climb{transform:translateY(-72px)}}
+html[data-calm='1'] .play .climb{transform:translateY(-72px)}
