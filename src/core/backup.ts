@@ -1,8 +1,8 @@
-import type { Memory } from './db';
+import type { Creation, Memory } from './db';
 import type { Save } from './store';
 
 /** Export and import. Original recordings and photographs are carried byte for byte. */
-export interface Backup { app: 'humanity'; version: 1; made: string; save?: Save; memories: Packed[] }
+export interface Backup { app: 'humanity'; version: 1; made: string; save?: Save; memories: Packed[]; creations?: Creation[] }
 type Packed = Omit<Memory, 'photo'|'audio'> & { photoData?: string; audioData?: string };
 
 export async function blobToData(b: Blob): Promise<string> {
@@ -23,14 +23,14 @@ export function unpack(p: Packed): Memory {
   const { photoData, audioData, ...rest } = p;
   return { ...rest, ...(photoData ? { photo: dataToBlob(photoData) } : {}), ...(audioData ? { audio: dataToBlob(audioData) } : {}) };
 }
-export async function makeBackup(memories: Memory[], save?: Save): Promise<string> {
-  const b: Backup = { app: 'humanity', version: 1, made: new Date().toISOString(), save, memories: await Promise.all(memories.map(pack)) };
+export async function makeBackup(memories: Memory[], save?: Save, creations: Creation[] = []): Promise<string> {
+  const b: Backup = { app: 'humanity', version: 1, made: new Date().toISOString(), save, memories: await Promise.all(memories.map(pack)), creations };
   return JSON.stringify(b);
 }
-export function readBackup(text: string): { memories: Memory[]; save?: Save } {
+export function readBackup(text: string): { memories: Memory[]; save?: Save; creations: Creation[] } {
   const b = JSON.parse(text) as Backup;
   if (b?.app !== 'humanity' || !Array.isArray(b.memories)) throw new Error('not-a-backup');
-  return { memories: b.memories.map(unpack), save: b.save };
+  return { memories: b.memories.map(unpack), save: b.save, creations: Array.isArray(b.creations) ? b.creations.filter(c => typeof c?.id === 'string' && typeof c.svg === 'string') : [] };
 }
 const esc = (s = '') => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /** A book that opens in any browser, now or decades from now, without this app. */

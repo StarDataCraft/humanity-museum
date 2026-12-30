@@ -15,11 +15,19 @@ Museum objects and family objects stand side by side in one cabinet. There is no
 
 If a new idea does not make people curious or start them talking, it does not belong here.
 
-## The five objects
+## What is under the cloths
 
-Snow goggles, a Marshall Islands stick chart, an incense clock, a khipu, and a Roman dodecahedron, which nobody can explain. Sources are linked in the game.
+**Five strange objects.**
+ Snow goggles, a Marshall Islands stick chart, an incense clock, a khipu, and a Roman dodecahedron, which nobody can explain. Sources are linked in the game.
 
-An earlier version had 24 separate activities. It worked, but it was not fun, so it was put away. It is still in the first commit.
+**Twenty-four questions.** Each cloth asks one: *No cement. Will it stand by itself?* You guess, find out with your own hands, and then hear the story. They stand on four shelves:
+
+- How did they make that? Woodblock print, Egyptian painting, rose window, star tiles, Andean weaving, adire, jogakbo, timber brackets
+- How did they build it, and get there? Arch, Persian garden, desert caravan, star navigation
+- Listen, look, tell. Guqin, bell pattern, shadow puppets, Ananse, early Chinese characters, a Dutch table
+- Can that be true? Measuring the Earth, Maya numbers, Indus weights, Great Zimbabwe, the same ship, an island at night
+
+Each has three settings, help in five steps that costs nothing, and a question for the family at the end. Three have no right answer.
 
 ## Work on it
 
@@ -42,8 +50,12 @@ Every push to `main` tests and publishes the site. See [docs/DEPLOYMENT.md](docs
 | Drawings | `src/game/Art.tsx` |
 | Trying things out | `src/game/Tries.tsx` |
 | A round, from cloth to answer | `src/game/Round.tsx` |
+| The 24: guess, do, story | `src/game/Level.tsx`, one activity each in `src/levels/` |
+| The 24: words and questions | `src/words/levels/` |
 | Your turn | `src/game/Mine.tsx` |
 | Words, English and Chinese | `src/words/` |
+
+The Chinese text for the 24 was written for this game and has not yet been checked by an outside editor.
 
 To add an object, see [docs/ADDING_OBJECTS.md](docs/ADDING_OBJECTS.md).
 

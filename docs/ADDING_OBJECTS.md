@@ -10,4 +10,6 @@ An object is worth adding only if all five are true:
 
 Then: two reliable sources, looked up. No sacred, ceremonial or restricted objects without the community's permission. Living peoples in the present tense.
 
-Steps: add it to `src/game/objects.ts`, `src/words/en.ts` and `src/words/zh.ts` (TypeScript lists what is missing), draw it in `src/game/Art.tsx`, build its try in `src/game/Tries.tsx`, and run `npm test` and `npm run e2e`.
+To add a hands-on question instead: `src/levels/meta.ts`, a component in `src/levels/`, the question in `src/words/levels/ask.ts` and the words in both languages. The question must make people disagree, and the activity must be how they find out.
+
+Steps for an object: add it to `src/game/objects.ts`, `src/words/en.ts` and `src/words/zh.ts` (TypeScript lists what is missing), draw it in `src/game/Art.tsx`, build its try in `src/game/Tries.tsx`, and run `npm test` and `npm run e2e`.
