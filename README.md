@@ -15,6 +15,14 @@ Museum objects and family objects stand side by side in one cabinet. There is no
 
 If a new idea does not make people curious or start them talking, it does not belong here.
 
+## Three places
+
+- **Today.** Three small things: lift one cloth, ask someone at home one question, meet one old friend through a keyhole. The next one is always offered at the end of the last. No streaks, nothing to lose.
+- **Rooms.** All twenty-nine things in ten rooms, a different one on show every week, and a globe to spin.
+- **Our home.** Things you brought, places from memory, letters, every answer the family gave, your collection, and exhibitions you put together yourself: choose, hang, record a guide, cut the ribbon, save it as a file and send it.
+
+"Back" always leads to the place you came from.
+
 ## What is under the cloths
 
 **Five strange objects.**
@@ -58,6 +66,8 @@ Every push to `main` tests and publishes the site. See [docs/DEPLOYMENT.md](docs
 | A round, from cloth to answer | `src/game/Round.tsx` |
 | The 24: guess, do, story | `src/game/Level.tsx`, one activity each in `src/levels/` |
 | The 24: words and questions | `src/words/levels/` |
+| The three places | `src/game/Cabinet.tsx` |
+| Today, rooms, cards, old friends, collection, exhibitions | `src/game/Museum.tsx`, `src/life/catalog.ts`, `src/words/more.ts` |
 | Places from memory, letters | `src/game/Scene.tsx`, `src/life/`, `src/words/scenes.ts` |
 | Tap and talk | `src/game/Rec.tsx` |
 | Reading aloud | `src/core/speech.ts`, `public/voice/`, see [docs/VOICE.md](docs/VOICE.md) |

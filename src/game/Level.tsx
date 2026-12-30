@@ -3,7 +3,7 @@ import { suggestTier } from '../core/adaptive';
 import { chime, roll, soft, tada, wood } from '../core/audio';
 import { all, put, type Creation } from '../core/db';
 import { STAGES, hintStart, hintStep } from '../core/hints';
-import { go } from '../core/router';
+import { go, goBack } from '../core/router';
 import { speak, stop } from '../core/speech';
 import { get, set, useSave } from '../core/store';
 import type { Tier } from '../core/types';
@@ -13,6 +13,7 @@ import { fold, mixed, type Level as Lv } from '../levels/meta';
 import { sourcesFor, wordsFor } from '../words/levels';
 import { Cloth } from './Art';
 import { nextUp } from './order';
+import { Heart, NextToday } from './Museum';
 import { Talk } from './Rec';
 import { Who, last } from './Round';
 import { Icon, LangChip, Page, Speech, fill, svgUrl, tint, useWords } from './ui';
@@ -75,10 +76,11 @@ function Tell({ l, trail, onAgain }: { l: Lv; trail: number[][]; onAgain: () => 
     <div className="reveal open"><Pic id={l.id} svg={made[l.id]?.svg} /></div>{made[l.id] && <p className="small">{w.lv.yours}</p>}
     <h1 className="line">{x.line}</h1><p className="small">{x.title} · {x.setting}</p>
     {(said.length > 0 || !l.open) && <ul className="trail">{said.map(([p, j]) => <li key={j}>{trail.length > 1 && <i className={'tk k' + j}>{j + 1}</i>}<span>{trail.length > 1 ? '' : w.youSaid + colon}{quote(p)}{!l.open && p === 0 && <strong> {w.hit}</strong>}</span></li>)}{l.open ? <li><strong>{w.lv.open}</strong></li> : !said.some(([p]) => p === 0) && <li><strong>{w.lv.was}{colon}{quote(0)}</strong></li>}</ul>}
-    <p>{x.context}</p><p>{x.explanation}</p>
+    <p>{x.context}</p><p>{x.explanation}</p><Heart id={l.id} />
     <details><summary>{w.lv.notes}</summary><dl className="kinds">{x.notes.map(([k, t]) => <div key={t}><dt>{w.lv.kinds[k]}</dt><dd>{t}</dd></div>)}</dl><ul className="src">{sourcesFor(l.id).map(y => <li key={y.name}>{y.url ? <a href={y.url} target="_blank" rel="noopener noreferrer">{y.name}</a> : <span>{y.name}</span>}{!y.checked && <small> ({w.lv.further})</small>}</li>)}</ul></details>
     <section className="bridge"><p>{w.turn}</p><h2>{x.reflection}</h2>
       <Talk id={l.id} title={x.title} ask={x.reflection} />
       <button type="button" className="btn wide" onClick={() => go('mine')}><Icon n="camera" />{w.lv.other}</button></section>
-    <button type="button" className="btn main wide" onClick={() => go(next)}>{next ? w.next : w.cabinet}</button><div className="two"><button type="button" className="btn quiet" onClick={onAgain}>{w.lv.again}</button><button type="button" className="btn quiet" onClick={() => go('')}>{w.cabinet}</button></div></Page>;
+    <NextToday id={l.id} />
+    <button type="button" className="btn main wide" onClick={() => (next ? go(next) : goBack())}>{next ? w.next : w.cabinet}</button><div className="two"><button type="button" className="btn quiet" onClick={onAgain}>{w.lv.again}</button><button type="button" className="btn quiet" onClick={() => goBack()}>{w.cabinet}</button></div></Page>;
 }

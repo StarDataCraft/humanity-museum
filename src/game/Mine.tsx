@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { chime, roll, soft, tada, wood } from '../core/audio';
 import { all, askToKeep, newId, put, remove, type Memory } from '../core/db';
-import { go } from '../core/router';
+import { go, goBack } from '../core/router';
 import { get, set, useSave } from '../core/store';
 import { Cloth } from './Art';
 import { clean, mix } from './objects';
@@ -45,7 +45,7 @@ export function Guess({ id }: { id: string }) {
   const opts = useMemo(() => (m ? mix(m.title, m.lies ?? [], m.id) : []), [m]);
   useEffect(() => { scrollTo(0, 0); }, [step]);
   useEffect(() => { if (step !== 'wait' || !m) return; roll(); const t = setTimeout(() => { tada(); setStep('tell'); const n = { ...m, played: true }; setM(n); void put('memories', n).catch(() => undefined); }, 1500); return () => clearTimeout(t); }, [step]); // eslint-disable-line
-  if (m === undefined) return <div className="page mine" />; if (!m) { go(''); return null; }
+  if (m === undefined) return <div className="page mine" />; if (!m) { goBack(); return null; }
   const who = m.who;
   if (step === 'pass') return <Page cls="mine centre" read={`${fill(w.brought, { who })} ${w.pass}`}><h1>{fill(w.brought, { who })}</h1><Stage label={w.lift}><Tap label={w.lift} onTap={() => { chime(); setStep('look'); }}><Cloth id="mine" c="#D0452F" f="#A33121" /></Tap></Stage><p>{w.pass}</p><button type="button" className="btn main wide" onClick={() => { chime(); setStep('look'); }}>{w.lift}</button></Page>;
   if (step === 'look') return <Page cls="mine" read={`${w.ask} ${opts.map(o => o.text).join('. ')}`}><h1>{w.ask}</h1><Close url={url} spot={m.spot ?? [50, 50]} zoom={ZOOM[z]} alt={w.ask} /><button type="button" className="btn wide" disabled={z === 3} onClick={() => { soft(); setZ(z + 1); }}>{z === 3 ? w.whole : w.stepBack}</button>
@@ -61,8 +61,8 @@ export function Story({ m, qs, onSaved }: { m: Memory; qs?: string[]; onSaved: (
 }
 export function Kept({ id }: { id: string }) {
   const w = useWords(), { m, setM } = useMemory(id), url = useUrl(m?.photo), au = useUrl(m?.audio), [ask, setAsk] = useState(false), [more, setMore] = useState(false), qs = sceneWords[useSave().lang].scenes[m?.place ?? '']?.asks;
-  if (m === undefined) return <div className="page mine" />; if (!m) { go(''); return null; }
+  if (m === undefined) return <div className="page mine" />; if (!m) { goBack(); return null; }
   return <Page cls="mine" read={`${m.title}. ${fill(w.from, { who: m.who })}. ${m.text}`}>{url && <Close url={url} spot={[50, 50]} zoom={1} alt={m.title} />}{m.picture && <img className="art kept" alt={m.title} src={svgUrl(m.picture)} />}<h1>{m.title}</h1><p className="small">{[m.who && fill(m.scene === 'letter' ? w.sc.letterFrom : m.scene === 'place' ? w.sc.keptBy : w.from, { who: m.who }), m.when].filter(Boolean).join(' · ')}</p>{m.text && <p className="own">{m.text}</p>}{m.audio && au && <audio controls src={au} />}
     {more ? <Story m={m} qs={qs} onSaved={x => { setM(x); setMore(false); }} /> : <>{(m.scene !== 'place' || !!m.lies?.length) && <button type="button" className="btn main wide" onClick={() => go((m.scene === 'object' ? 'guess-' : 'find-') + id)}>{m.scene === 'letter' ? w.sc.again : w.playAgain}</button>}{m.scene !== 'letter' && <button type="button" className="btn wide" onClick={() => setMore(true)}>{w.addStory}</button>}</>}
-    <button type="button" className="btn wide" onClick={() => go('')}>{w.cabinet}</button>{ask ? <Sure text={w.sureDel} yes={w.yesDel} no={w.no} onNo={() => setAsk(false)} onYes={() => { void remove('memories', id).then(() => go('')); }} /> : <button type="button" className="btn quiet" onClick={() => setAsk(true)}>{w.del}</button>}</Page>;
+    <button type="button" className="btn wide" onClick={() => goBack()}>{w.cabinet}</button>{ask ? <Sure text={w.sureDel} yes={w.yesDel} no={w.no} onNo={() => setAsk(false)} onYes={() => { void remove('memories', id).then(() => goBack()); }} /> : <button type="button" className="btn quiet" onClick={() => setAsk(true)}>{w.del}</button>}</Page>;
 }

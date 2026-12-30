@@ -26,11 +26,11 @@ export function Rec({ audio, on, note = true }: { audio?: Blob; on: (b?: Blob) =
 }
 
 /** One question for the family. Speaking comes first; writing is there too. Everything keeps itself. */
-export function Talk({ id: key, title, ask }: { id: string; title: string; ask: string }) {
+export function Talk({ id: key, title, ask, who }: { id: string; title: string; ask: string; who?: string }) {
   const w = useWords(), id = 'answer-' + key, [m, setM] = useState<Memory | null>(null), [ok, setOk] = useState(false), [open, setOpen] = useState(false), wait = useRef(0);
   useEffect(() => { let live = true; void all<Memory>('memories').then(l => { const a = l.find(y => y.id === id); if (a && live) { setM(a); setOk(true); setOpen(!!a.text); } }).catch(() => undefined); return () => { live = false; }; }, [id]);
   const save = (x: Memory) => { clearTimeout(wait.current); void (x.text.trim() || x.audio ? put('memories', x).then(() => { setOk(true); void askToKeep(); }) : remove('memories', id).then(() => setOk(false))).catch(() => setOk(false)); };
-  const change = (p: Partial<Memory>, now = false) => { const x: Memory = { ...(m ?? { id, made: new Date().toISOString(), title, prompt: ask, text: '', who: get().owner, when: '', where: '', scene: 'answer' }), ...p }; setM(x); setOk(false); clearTimeout(wait.current); if (now) save(x); else wait.current = window.setTimeout(() => save(x), 500); };
+  const change = (p: Partial<Memory>, now = false) => { const x: Memory = { ...(m ?? { id, made: new Date().toISOString(), title, prompt: ask, text: '', who: who || get().owner, when: '', where: '', scene: 'answer' }), ...p }; setM(x); setOk(false); clearTimeout(wait.current); if (now) save(x); else wait.current = window.setTimeout(() => save(x), 500); };
   return <div className="talkbox"><Rec audio={m?.audio} note={false} on={b => change({ audio: b, audioType: b?.type }, true)} />
     {open ? <textarea rows={3} aria-label={ask} value={m?.text ?? ''} onChange={e => change({ text: e.target.value })} onBlur={() => { if (m && !ok) save(m); }} /> : <button type="button" className="btn wide" onClick={() => setOpen(true)}>{w.write}</button>}{ok && <p role="status" className="small kept">✓ {w.lv.kept}</p>}</div>;
 }

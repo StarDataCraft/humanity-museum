@@ -4,6 +4,7 @@ import { zh } from '../src/words/zh';
 import { levelWords } from '../src/words/levels';
 import { asks } from '../src/words/levels/ask';
 import { sceneWords } from '../src/words/scenes';
+import { more } from '../src/words/more';
 import { sentences } from '../src/core/speech';
 import { nameOf } from '../src/core/voice';
 const out = new Map<string, string>(), flat = (o: unknown): string[] => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(flat) : []);
@@ -17,5 +18,5 @@ const table = 'bowl lemon glass watch bread pepper tulip grapes knife nuts shell
 const blanks = [...put('dutch', 'near', { thing: table }), ...put('dutch', 'far', { thing: table }), ...put('dutch', 'notHere', { thing: table }), ...put('garden', 'dry', { n: nums(1, 8) }), ...put('guqin', 'clear', { n: nums(2, 8) }), ...put('bell', 'lack', { n: nums(1, 5) }), ...put('weights', 'pattern', { n: [8, 16, 32] }), ...put('weights', 'put', { goods: [L.weights.g0, L.weights.g1, L.weights.g2] }), ...put('zimbabwe', 'weak', { f: ['wall', 'pot', 'celadon', 'beads', 'spindle', 'bones'].map(k => L.zimbabwe[k]) }),
   ...put('caravan', 'dry', { d: nums(2, 6), w: nums(0, 5) }), ...put('caravan', 'stuck', { place: towns }), ...put('caravan', 'here', { place: towns, w: nums(0, 6) }), ...put('ananse', 'before', { a: ['gather', 'hide', 'belly', 'child', 'back', 'fall', 'rain'].map(k => L.ananse['c_' + k]) }), ...put('shadows', 'nearer', { p: [L.shadows.tree, L.shadows.kancil, L.shadows.croc] }), ...put('shadows', 'farther', { p: [L.shadows.tree, L.shadows.kancil, L.shadows.croc] }), ...put('island', 'dark', { t: [L.island.t0, L.island.t1, L.island.t2, L.island.t3], n: nums(1, 5) })];
 const short = [L.hanzi.oldRow, L.hanzi.newRow, ...Object.values(zh.objects).flatMap(flat)];
-for (const t of [...blanks, ...short, ...flat(zh).filter(x => x.length > 4), ...flat(asks.zh), ...levels, ...flat({ ...sceneWords.zh, items: {} }), ...Object.values(sceneWords.zh.items).flatMap(x => [fill(zh.sc.real, x), fill(zh.sc.got, x)]), ...things, ...extra]) for (const s of sentences(t)) if (!/[{}]/.test(s) && /[\u4e00-\u9fff]/.test(s)) out.set(nameOf(s), s);
+for (const t of [...flat(more.zh), ...['name', 'lift', 'mineTitle', 'mineNote', 'ask', 'sub'].map(k => (zh as unknown as Record<string, string>)[k]), ...blanks, ...short, ...flat(zh).filter(x => x.length > 4), ...flat(asks.zh), ...levels, ...flat({ ...sceneWords.zh, items: {} }), ...Object.values(sceneWords.zh.items).flatMap(x => [fill(zh.sc.real, x), fill(zh.sc.got, x)]), ...things, ...extra]) for (const s of sentences(t)) if (!/[{}]/.test(s) && /[\u4e00-\u9fff]/.test(s)) out.set(nameOf(s), s);
 for (const [k, v] of out) console.log(k + '\t' + v);

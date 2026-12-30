@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { chime, roll, soft, tada, wood } from '../core/audio';
-import { go } from '../core/router';
+import { go, goBack } from '../core/router';
 import { set, useSave } from '../core/store';
 import type { ObjId } from '../words/en';
 import { Chart, Cloth, Dodeca, Goggles, Incense, Khipu, KhipuNear, Maze, OnEnd, Thing, World } from './Art';
 import type { Thing as T } from './objects';
 import { nextUp } from './order';
 import { tries } from './Tries';
+import { Heart, NextToday } from './Museum';
 import { Talk } from './Rec';
 import { Icon, Page, Stage, Tap, fill, tint, useWords } from './ui';
 
@@ -49,7 +50,8 @@ export function Round({ t }: { t: T }) {
     {t.truth === null && <label className="field"><span>{w.theoryAsk}</span><textarea id="theory" rows={2} value={save.theory} onChange={e => set({ theory: e.target.value })} /><small>{w.theoryNote}</small></label>}
     <details><summary>{w.trueStory}</summary><p>{o.know}</p><p className="small">{w.drawn}</p><ul className="src">{t.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></li>)}</ul></details>
     <section className="bridge"><p>{w.turn}</p><h2>{o.home}</h2><Talk id={t.id} title={o.name} ask={o.home} /><button type="button" className="btn wide" onClick={() => go('mine')}><Icon n="camera" />{w.mineTitle}</button></section>
-    <button type="button" className="btn main wide" onClick={() => go(next)}>{next ? w.next : w.cabinet}</button>{next && <button type="button" className="btn quiet" onClick={() => go('')}>{w.cabinet}</button>}</Page>;
+    <Heart id={t.id} /><NextToday id={t.id} />
+    <button type="button" className="btn main wide" onClick={() => (next ? go(next) : goBack())}>{next ? w.next : w.cabinet}</button>{next && <button type="button" className="btn quiet" onClick={() => goBack()}>{w.cabinet}</button>}</Page>;
 }
 export const last = (g: number[]): number | undefined => g[g.length - 1];
 export function Who({ trail, who, setWho, names, label }: { trail: number[][]; who: number; setWho: (n: number) => void; names: (i: number) => string; label: string }) {

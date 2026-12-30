@@ -3,7 +3,7 @@ python3 e2e/voices.py [url] > missing.txt"""
 import sys, re
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
-IDS = re.findall(r"\{ id: '(\w+)', shelf", open('src/levels/meta.ts').read()); miss = {}
+IDS = re.findall(r"\{ id: '(\w+)', skill", open('src/levels/meta.ts').read()); miss = {}
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 360, 'height': 780}, locale='zh-CN', reduced_motion='reduce'); g = c.new_page(); g.set_default_timeout(6000)
     c.add_init_script("window.R=[];document.addEventListener('reading',e=>R.push(...e.detail));")
@@ -12,7 +12,7 @@ with sync_playwright() as p:
         for x in g.evaluate('() => R.splice(0)'):
             if not x['clip'] and re.search('[\u4e00-\u9fff]', x['text']): miss.setdefault(x['text'], where)
     def fresh(h): g.goto(URL); g.evaluate("() => localStorage.setItem('humanity.cabinet', JSON.stringify({ v: 2, sound: false, lang: 'zh' }))"); g.reload(); g.goto(URL + '#' + h); g.wait_for_selector('header .chip')
-    for h in ['', 'mine', 'prefs', 'globe'] + ['scene-' + s for s in ('room', 'table', 'satchel', 'way', 'shop', 'letter')]: fresh(h); hear(h)
+    for h in ['', 'rooms', 'ours', 'cards', 'cards-day', 'friend', 'collection', 'shows', 'plan', 'words'] + ['room-' + r for r in 'abcdefghij'] + ['mine', 'prefs', 'globe'] + ['scene-' + s for s in ('room', 'table', 'satchel', 'way', 'shop', 'letter')]: fresh(h); hear(h)
     for o in ['goggles', 'chart', 'incense', 'khipu', 'dodeca']:
         fresh('look-' + o); hear(o); g.locator('.btn.main').click(); hear(o); g.locator('.guess').first.click(); g.locator('.btn.main').click(); hear(o)
         for k in range(3): g.locator('.acts .btn').nth(k).click(); hear(o)
@@ -26,6 +26,8 @@ with sync_playwright() as p:
         g.goto(URL + '#'); g.goto(URL + '#do-' + i); g.wait_for_selector('.foot .btn.quiet, h1.line')
         if g.locator('.foot .btn.quiet').count(): g.locator('.foot .btn.quiet').click()
         g.wait_for_selector('h1.line'); hear(i)
+    g.goto(URL); g.evaluate("i => localStorage.setItem('humanity.cabinet', JSON.stringify({ v: 2, sound: false, lang: 'zh', found: Object.fromEntries(i.map(k => [k, 5])) }))", IDS + ['goggles', 'chart', 'incense', 'khipu', 'dodeca']); g.reload()
+    for h in ['', 'friend', 'collection'] + ['room-' + r for r in 'abcdefghij']: g.goto(URL + '#' + h); g.wait_for_timeout(60); hear(h)
     b.close()
 for t, w in miss.items(): print(w + '\t' + t)
 print(f'{len(miss)} sentences without a recording', file=sys.stderr)

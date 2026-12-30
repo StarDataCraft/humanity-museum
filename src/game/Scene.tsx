@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { chime, soft, tada, wood } from '../core/audio';
 import { askToKeep, newId, put, type Memory } from '../core/db';
-import { go } from '../core/router';
+import { go, goBack } from '../core/router';
 import { get, set, useSave } from '../core/store';
 import { Hit, snapshot } from '../levels/kit';
 import { items } from '../life/items';
@@ -60,7 +60,7 @@ export function Build({ def }: { def: SceneDef }) {
 
 /** Someone who was not there holds the phone, and looks for the lie. Every true thing they tap is a story waiting. */
 export function Find({ id }: { id: string }) {
-  const { m, setM } = useMemory(id); if (m === undefined) return <div className="page mine" />; if (!m) { go(''); return null; }
+  const { m, setM } = useMemory(id); if (m === undefined) return <div className="page mine" />; if (!m) { goBack(); return null; }
   return m.scene === 'letter' ? <Open m={m} setM={setM} /> : <Hunt m={m} setM={setM} />;
 }
 type P = { m: Memory; setM: (m: Memory) => void };

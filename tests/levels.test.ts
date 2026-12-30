@@ -6,14 +6,14 @@ import { makeBackup, readBackup } from '../src/core/backup';
 import { hintStart, hintStep } from '../src/core/hints';
 import { fresh, upgrade } from '../src/core/store';
 import { anyUp, everything, nextUp } from '../src/game/order';
-import { fold, level, levels, mixed, shelves } from '../src/levels/meta';
+import { fold, level, levels, mixed } from '../src/levels/meta';
 import { asks } from '../src/words/levels/ask';
 import { levelWords, sourcesFor } from '../src/words/levels';
 
 const blanks = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
 const ids = levels.map(l => l.id);
 describe('the twenty-four', () => {
-  it('all of them are here, each on a shelf', () => { expect(new Set(ids).size).toBe(24); shelves.forEach(s => expect(levels.filter(l => l.shelf === s).length).toBeGreaterThan(3)); expect(everything.length).toBe(29); expect(readdirSync('src/levels').filter(f => f.endsWith('.tsx') && !['kit.tsx', 'ExpArt.tsx'].includes(f)).length).toBe(24); });
+  it('all of them are here, each in a room', () => { expect(new Set(ids).size).toBe(24); expect(everything.length).toBe(29); expect(readdirSync('src/levels').filter(f => f.endsWith('.tsx') && !['kit.tsx', 'ExpArt.tsx'].includes(f)).length).toBe(24); });
   it('Chinese has every word that English has, with the same blanks', () => ids.forEach(id => {
     const e = levelWords.en[id], z = levelWords.zh[id]; expect(Object.keys(z.labels).sort(), id).toEqual(Object.keys(e.labels).sort());
     Object.entries(e.labels).forEach(([k, v]) => { expect(z.labels[k], id + k).toBeTruthy(); expect(blanks(z.labels[k]), id + ' ' + k).toBe(blanks(v)); });

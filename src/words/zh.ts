@@ -4,7 +4,7 @@ export const zh: Words = {
   other: 'English', back: '返回', listen: '听一听', pause: '停一下', resume: '接着听', stop: '不听了', close: '关闭', noVoice: '这台设备不能用中文朗读。所有内容都有文字，可以照常玩。',
   covered: '布下面有一件东西', uncovered: '已经揭开', lift: '揭开布', under: '布下面有一件东西。', underNote: '它是真的，也真的有人用过。',
   glance: '看第一眼，您觉得它是什么？', whose: '谁在猜？', guesser: '第{n}位', addGuesser: '再加一个人猜', picked: '拿起来看看', hands: '来，拿在手里看看。', changed: '我想改猜', ready: '想好了，揭晓吧！', tryFirst: '先试着用一用，再决定', just: '直接告诉我', wait: '它是……',
-  youSaid: '您猜的是', firstThen: '先猜“{a}”，后来改成“{b}”。', only: '一开始就猜“{a}”。', hit: '猜中了！', noOne: '谁也没法说您猜错了。', trueStory: '怎么知道的', next: '揭下一块布', cabinet: '回到柜子', turn: '轮到您了', again: '再看看它', sources: '资料来源', drawn: '根据博物馆的介绍，为这个游戏重新绘制，不是照某一件藏品描的。',
+  youSaid: '您猜的是', firstThen: '先猜“{a}”，后来改成“{b}”。', only: '一开始就猜“{a}”。', hit: '猜中了！', noOne: '谁也没法说您猜错了。', trueStory: '怎么知道的', next: '揭下一块布', cabinet: '先看到这里', turn: '轮到您了', again: '再看看它', sources: '资料来源', drawn: '根据博物馆的介绍，为这个游戏重新绘制，不是照某一件藏品描的。',
   mineTitle: '您家里的一件东西', mineNote: '拿出来，让家里人猜。', mineStart: '找一件老的、怪的，或者快被忘掉的东西。', mineIdeas: ['厨房抽屉最里面的那件', '现在没人再用的工具', '爷爷奶奶、外公外婆留下的', '从很远的地方带回来的'], photo: '拍一张照片', choosePhoto: '从相册里选', another: '换一张照片',
   spotTitle: '先让他们看哪个角落？', spotNote: '在照片上点一下，挑一个看不出来的地方。', spotView: '他们会先看到这里', spotUse: '就从这里开始', truthTitle: '现在来设个小圈套。', truth: '它到底是什么？', truthEg: '比如：做月饼的模子', lie: '一个假的答案', lieGive: '帮我想一个', lieNote: '假答案越平常，越容易骗到人。', owner: '您的称呼', done: '盖上布', need: '请把几个答案都填上，而且不要重复。',
   lies: ['敲直钉子用的', '大酒坛的塞子', '压干花用的', '老秤上的一个零件', '在皮子上打孔的', '放熨斗的架子', '绕毛线用的', '不知哪口锅的盖子', '量米用的', '钓鱼用的坠子', '通管子用的', '切面条用的', '掉了铃舌的铃铛', '削铅笔用的'],
@@ -17,7 +17,7 @@ export const zh: Words = {
     help: '帮帮我', more: '再帮我一点', stage: '提示 {n} / 5', offer: '要不要帮您一点？', yes: '好的', later: '先不用', restart: '这一关重新来', done: '答案是……', story: '听听它的来历', was: '答案是', look: '再看一看。', nice: ['对了。', '就是这样。', '很好。', '正合适。'],
     open: '这一题没有标准答案。', again: '再玩一次', yours: '这是您做的。', notes: '怎么知道的', kinds: { fact: '有据可查', interpretation: '一种看法', uncertain: '还说不准', myth: '民间故事', belief: '一种信仰', fiction: '为游戏编的', reconstruction: '为游戏新画的', simplified: '这里简化了' }, further: '延伸阅读，这次没有逐条核对',
     write: '写下您的回答', writeNote: '它会收进你们家的书里。', kept: '已经存好，会收进你们家的书里。', other: '或者拿一件东西给他们看',
-    surprise: '随便揭一块', all: '所有的布都揭开了！', count: '揭开了 {n} / {m}', things: '这是什么？', home: '您家里的东西', shelves: { make: '这是怎么做出来的？', build: '怎么造的？怎么走的？', tell: '听一听，讲一讲', think: '真有这种事？' }, answers: '您的回答',
+    surprise: '随便揭一块', all: '所有的布都揭开了！', count: '揭开了 {n} / {m}', things: '这是什么？', home: '您家里的东西', answers: '您的回答',
   },
   sc: {
     head: '您记得的地方', headNote: '凭记忆摆出来，再偷偷混进一样假的，让家里人找。', tag: '来摆一摆', years: '哪个年代？', year: '{d}年代', tapHad: '当年真有的，都点一下。', tapPlace: '先点一样东西，再点一个空位。', back: '点一下画里的东西，就能拿出来。', free: '空位',

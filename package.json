@@ -1,7 +1,7 @@
 {
   "name": "humanity-the-art-of-remembering",
   "private": true,
-  "version": "2.1.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,7 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build && node scripts/make-sw.mjs",
     "preview": "vite preview",
-    "e2e": "python3 e2e/play.py && python3 e2e/levels.py"
+    "e2e": "python3 e2e/play.py && python3 e2e/levels.py && python3 e2e/museum.py"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",

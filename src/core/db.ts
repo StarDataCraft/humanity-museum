@@ -6,6 +6,7 @@ export interface Memory {
   lies?: string[]; spot?: [number, number]; played?: boolean;
   /** For a remembered place: which scene, which years, what stands on which spot. The untrue thing is lies[0]. */
   place?: string; decade?: number; placed?: [number, string][]; to?: string;
+  /** scene 'answer' is a reply to a question, 'label' a spoken guide to one thing in an exhibition. */
   photo?: Blob; photoName?: string; audio?: Blob; audioType?: string;
 }
 export interface Creation { id: string; title: string; svg: string; made: string }

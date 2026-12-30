@@ -4,7 +4,7 @@ python3 e2e/levels.py [url]    ONLY=arch,rose TIERS=1 LANGS=zh narrow it down.""
 import sys, os, re
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
-IDS = re.findall(r"\{ id: '(\w+)', shelf", open('src/levels/meta.ts').read()); assert len(IDS) == 24
+IDS = re.findall(r"\{ id: '(\w+)', skill", open('src/levels/meta.ts').read()); assert len(IDS) == 24
 ONLY = os.environ['ONLY'].split(',') if os.environ.get('ONLY') else IDS
 SHOTS = os.environ.get('SHOTS', 'e2e/shots'); os.makedirs(SHOTS, exist_ok=True); bad = []
 SIZE = os.environ.get('SIZE', '0')
