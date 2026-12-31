@@ -8,12 +8,14 @@ import { ExpArt } from '../levels/ExpArt';
 import { snapshot } from '../levels/kit';
 import { fold, level } from '../levels/meta';
 import { catalog, dayNumber, era, friends, roomOfWeek, rooms, thingOfDay, type Room } from '../life/catalog';
+import { idea, ideas, type Idea } from '../life/ideas';
 import { wordsFor } from '../words/levels';
 import { more } from '../words/more';
 import { Cloth, Thing } from './Art';
 import { thing } from './objects';
 import { anyUp, everything } from './order';
 import { Rec, Talk } from './Rec';
+import { speak } from '../core/speech';
 import { Icon, Page, Sure, fill, svgUrl, useUrl, useWords } from './ui';
 
 export const useMore = () => more[useSave().lang];
@@ -71,7 +73,27 @@ export function RoomPage({ id }: { id: Room }) {
   const m = useMore(), u = m.ui, w = useWords(), s = useSave(), about = useAbout(), l = everything.filter(e => catalog[e.id].room === id), n = l.filter(e => s.found[e.id]).length;
   return <Page cls="walls" back="rooms" style={wallOf(id)} read={`${m.rooms[id]}. ${m.says[id]} ${l.map(e => (s.found[e.id] ? about(e.id).title : about(e.id).q)).join('. ')}`}><p className="small">{id === roomOfWeek() ? u.week : u.rooms}</p><h1>{m.rooms[id]}</h1><p>{m.says[id]}</p>
     {l.map(e => { const a = about(e.id), open = !!s.found[e.id]; return <button key={e.id} type="button" className="hung" onClick={() => go(e.route)}><span className="frame">{open ? <Seen id={e.id} /> : <Hidden id={e.id} />}</span><strong>{open ? a.title : a.q}</strong><span>{open ? a.where : w.lift}</span></button>; })}
-    <p className="small">{n === l.length ? u.roomFull : fill(u.roomDone, { n, m: l.length })}</p></Page>;
+    <p className="small">{n === l.length ? u.roomFull : fill(u.roomDone, { n, m: l.length })}</p><IdeaList room={id} title={fill(u.roomLater, { n: ideas.filter(x => x.room === id).length })} /></Page>;
+}
+
+/* ---------- ideas for later ---------- */
+const wish = (id: string) => { const l = get().wishes, on = l.includes(id); if (on) soft(); else chime(); set({ wishes: on ? l.filter(x => x !== id) : [...l, id] }); };
+/** A closed list that is only drawn when somebody opens it. Every line can be put on the wish list. */
+function IdeaList({ room, title }: { room: Room; title: string }) {
+  const w = useWords(), u = useMore().ui, { lang, wishes } = useSave(), [open, setOpen] = useState(false);
+  return <details className="ideas2" onToggle={e => setOpen(e.currentTarget.open)}><summary>{title}</summary>{open && <><p className="small">{u.notYet}</p><button type="button" className="btn" onClick={() => speak([title, u.notYet, ...ideas.filter(x => x.room === room).map(x => x[lang])].join('. '))}><Icon n="listen" />{w.listen}</button><ul>{ideas.filter(x => x.room === room).map(x => { const on = wishes.includes(x.id); return <li key={x.id}><span>{x[lang]}{x.ask && <small>{u.askFirst}</small>}</span><button type="button" className={`btn${on ? ' on' : ''}`} aria-pressed={on} aria-label={`${on ? u.dropWish : u.wish}: ${x[lang]}`} onClick={() => wish(x.id)}><Icon n={on ? 'tick' : 'plus'} /></button></li>; })}</ul></>}</details>;
+}
+/** Turn over one idea at a time, keep the ones you want, and send the list to the person who makes them. */
+export function Ideas() {
+  const m = useMore(), u = m.ui, s = useSave(), { lang, wishes } = s, [x, setX] = useState<Idea>(() => ideas[Math.floor(Math.random() * ideas.length)]), [note, setNote] = useState(''), seen = useRef<string[]>([]);
+  const next = () => { wood(); seen.current.push(x.id); let l = ideas.filter(y => !seen.current.includes(y.id) && !get().wishes.includes(y.id)); if (!l.length) { seen.current = []; l = ideas.filter(y => y.id !== x.id); } setX(l[Math.floor(Math.random() * l.length)]); };
+  const mine = wishes.map(idea).filter((y): y is Idea => !!y), on = wishes.includes(x.id), text = [u.wantLine, ...mine.map((y, i) => `${i + 1}. ${y[lang]}${lang === 'zh' ? `（${m.rooms[y.room]}）` : ` (${m.rooms[y.room]})`}`)].join('\n');
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setNote(u.copied); } catch { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* some in-app browsers refuse */ } t.remove(); setNote(ok ? u.copied : u.copyFail); } };
+  return <Page cls="mine wide" back="rooms" read={`${u.later}. ${fill(u.laterNote, { n: ideas.length })} ${x[lang]}. ${u.notYet}${mine.length ? ` ${u.wishes}. ${mine.map(y => y[lang]).join('. ')}` : ''}`}><h1>{u.later}</h1><p>{fill(u.laterNote, { n: ideas.length })}</p>
+    <article className="blank" key={x.id} style={wallOf(x.room)}><p className="small">{m.rooms[x.room]} · {m.regions[x.region]}</p><h2>{x[lang]}</h2><p className="small">{u.notYet}{x.ask && ' ' + u.askFirst}</p></article>
+    <div className="two"><button type="button" className={`btn${on ? ' on' : ' main'}`} aria-pressed={on} onClick={() => wish(x.id)}>{on ? u.wished : u.wish}</button><button type="button" className="btn" onClick={next}>{u.nextIdea}</button></div>
+    <section className="group"><h2>{u.wishes}</h2>{!mine.length ? <p>{u.noWish}</p> : <><ol className="wishlist">{mine.map(y => <li key={y.id}><span>{y[lang]}</span><button type="button" className="btn" aria-label={`${u.dropWish}: ${y[lang]}`} onClick={() => { setNote(''); wish(y.id); }}>×</button></li>)}</ol><p className="small">{u.wishNote}</p>{note === u.copyFail && <textarea readOnly rows={Math.min(12, mine.length * 2 + 2)} aria-label={u.wishes} value={text} />}<div className={typeof navigator.share === 'function' ? 'two' : 'list'}><button type="button" className="btn main" onClick={() => void copy()}>{u.copy}</button>{typeof navigator.share === 'function' && <button type="button" className="btn" onClick={() => void navigator.share({ text }).catch(() => undefined)}>{u.share}</button>}</div>{note && <p role="status" className="aha">{note}</p>}</>}</section>
+    <section className="group"><h2>{u.allIdeas}</h2>{rooms.map(r => <IdeaList key={r.id} room={r.id} title={`${m.rooms[r.id]} · ${ideas.filter(y => y.room === r.id).length}`} />)}</section></Page>;
 }
 
 /* ---------- collection ---------- */

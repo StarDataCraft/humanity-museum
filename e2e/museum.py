@@ -44,6 +44,19 @@ with sync_playwright() as p:
             if g.locator('.room').count() != 10 or g.locator('.room .frame').count() != 29: bad.append('rooms or works are missing')
             for r in 'abcdefghij': to('room-' + r); look('room-' + r)
             g.locator('.hung').first.click(); g.wait_for_selector('.askpage, h1.line, .centre'); g.locator('header .chip').first.click(); g.wait_for_selector('.walls'); 
+            # ideas for later: turn over, choose, copy, and still there after closing
+            g.goto(URL + '#rooms'); g.locator('.laterbtn').click(); g.wait_for_selector('.blank'); look('ideas-empty'); picks = []
+            for _ in range(3): picks.append(g.locator('.blank h2').inner_text()); g.locator('.two .btn').first.click(); g.locator('.two .btn').nth(1).click(); g.wait_for_timeout(40)
+            look('ideas'); g.evaluate('() => { window.kept = ""; Object.defineProperty(navigator, "clipboard", { value: { writeText: async t => { window.kept = t; } }, configurable: true }); }'); g.get_by_role('button', name='复制这张单子' if lang == 'zh' else 'Copy the list').click(); g.wait_for_selector('.aha')
+            if not all(x in g.evaluate('window.kept') for x in picks): bad.append(f'{lang}: the copied list is not what was chosen')
+            g.evaluate('() => { navigator.clipboard.writeText = async () => { throw 0; }; document.execCommand = () => false; }'); g.get_by_role('button', name='复制这张单子' if lang == 'zh' else 'Copy the list').click(); g.wait_for_selector('.group textarea'); look('ideas-by-hand')
+            for d in g.locator('details.ideas2').all(): d.locator('summary').click()
+            g.wait_for_timeout(100); look('ideas-all'); n = g.locator('details.ideas2 li').count()
+            if n != 340: bad.append(f'{n} ideas')
+            g.reload(); g.wait_for_selector('.wishlist'); g.locator('.wishlist .btn').first.click()
+            if g.locator('.wishlist li').count() != 2: bad.append('the wish list was not kept')
+            to('room-b'); g.locator('details.ideas2 summary').click(); g.locator('details.ideas2 li .btn').nth(3).click(); look('room-ideas'); to('ideas')
+            if g.locator('.wishlist li').count() != 3: bad.append('a wish from the room did not arrive')
             # our home
             to('ours'); g.wait_for_selector('.doors'); look('ours'); g.locator('[data-door=mine]').click(); g.wait_for_selector('.sorts')
             for k in range(5): g.locator('.sorts .btn').nth(k).click(); look(f'collection-{k}')

@@ -16,3 +16,12 @@ describe('old friends and cards', () => {
   it('both languages have the same cards', () => { expect(more.en.cards.length).toBe(36); expect(more.zh.cards.length).toBe(36); expect(more.en.games).toBe(more.zh.games); expect(new Set(more.zh.cards).size).toBe(36); });
   it('older saves open without exhibitions', () => { const u = upgrade({ v: 2, found: { arch: 1 } }); expect(u.shows).toEqual([]); expect(u.likes).toEqual([]); expect(u.met).toEqual({}); expect(fresh().asked).toBe(0); });
 });
+describe('ideas for later', () => {
+  it('every idea has a room, a region and both languages, and its own name', async () => {
+    const { ideas } = await import('../src/life/ideas'); expect(ideas.length).toBe(340); expect(new Set(ideas.map(x => x.id)).size).toBe(340); expect(new Set(ideas.map(x => x.zh)).size).toBe(340);
+    ideas.forEach(x => { expect(x.region, x.en).toBeTruthy(); expect(/[\u4e00-\u9fff]/.test(x.zh), x.en).toBe(true); expect(/[\u4e00-\u9fff]/.test(x.en), x.en).toBe(false); }); rooms.forEach(r => expect(ideas.filter(x => x.room === r.id).length, r.id).toBeGreaterThan(20)); expect(ideas.filter(x => x.ask).length).toBeGreaterThan(20);
+  });
+  it('the wish list survives an older save and a broken one', async () => {
+    const { upgrade } = await import('../src/core/store'); expect(upgrade({ v: 2, wishes: ['x'] } as never).wishes).toEqual(['x']); expect(upgrade({ v: 2 } as never).wishes).toEqual([]); expect(upgrade({ v: 2, wishes: 5 } as never).wishes).toEqual([]);
+  });
+});

@@ -37,6 +37,8 @@ If a new idea does not make people curious or start them talking, it does not be
 
 **Six places from memory.** A living room, a table, a school bag, the way home, a corner shop: build one as you remember it, hide one thing that was never there, and pass the phone. Every wrong tap is a true thing with a story. The sixth is a letter, sealed until somebody opens it.
 
+**Ideas for later.** 340 things nobody has made yet, in both languages: turn one over, mark the ones you want, copy or send the list. The pages say plainly that they cannot be played. They live in `src/life/ideas.ts`; an idea that is made leaves the list. Lines marked `!` belong to living traditions, whose people have to be asked first.
+
 **The globe.** Spin it, and see where it stops.
 
 Mistakes are part of the fun: arches fall into the stream, prints come out crooked, and spiders slide down trees.

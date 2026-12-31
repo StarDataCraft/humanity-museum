@@ -11,7 +11,7 @@ import { Round } from './game/Round';
 import { Bring, Guess, Kept } from './game/Mine';
 import { OursPage, Prefs, RoomsPage, TodayPage } from './game/Cabinet';
 import { Build, Find, Letter, scene } from './game/Scene';
-import { Cards, Collection, FamilyWords, Friend, Plan, RoomPage, ShowPage, Shows } from './game/Museum';
+import { Cards, Collection, FamilyWords, Friend, Ideas, Plan, RoomPage, ShowPage, Shows } from './game/Museum';
 import { rooms } from './life/catalog';
 import { languages } from './game/ui';
 
@@ -33,6 +33,7 @@ function App() {
   if (head === 'rooms') return <RoomsPage />;
   if (head === 'ours') return <OursPage />;
   if (head === 'room') { const x = rooms.find(y => y.id === id); if (x) return <RoomPage key={id} id={x.id} />; }
+  if (head === 'ideas') return <Ideas />;
   if (head === 'collection') return <Collection />;
   if (head === 'shows') return <Shows />;
   if (head === 'show' && id) return <ShowPage key={id} id={id} />;
